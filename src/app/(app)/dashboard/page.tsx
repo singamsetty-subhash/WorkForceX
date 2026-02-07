@@ -1,12 +1,20 @@
+'use client';
+
 import {
   ArrowRight,
   Briefcase,
   Lightbulb,
   CheckCircle,
+  Sparkles,
 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useState } from 'react';
 
+import {
+  analyzeCoursesForNewUser,
+  CourseAnalysisOutput,
+} from '@/ai/ai-course-analysis';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -32,6 +40,27 @@ const summaryCards = [
 ];
 
 export default function DashboardPage() {
+  const [analysis, setAnalysis] = useState<CourseAnalysisOutput | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleCourseAnalysis = async () => {
+    setIsLoading(true);
+    setAnalysis(null);
+    try {
+      // Assuming a default role for demonstration.
+      // In a real app, this would come from the user's profile.
+      const result = await analyzeCoursesForNewUser({
+        userRole: 'Skill Learner',
+      });
+      setAnalysis(result);
+    } catch (error) {
+      console.error('Error analyzing courses:', error);
+      // You could show an error toast here
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
@@ -131,8 +160,39 @@ export default function DashboardPage() {
               <Link href="/dashboard/analysis">Analyze Now</Link>
             </Button>
           </div>
+          <div className="flex items-center gap-4 rounded-md border p-4">
+            <Sparkles className="h-6 w-6 text-primary" />
+            <div>
+              <h4 className="font-medium">Get AI Course Recommendations</h4>
+              <p className="text-sm text-muted-foreground">
+                Let our AI suggest courses based on your role.
+              </p>
+            </div>
+            <Button
+              onClick={handleCourseAnalysis}
+              disabled={isLoading}
+              className="ml-auto"
+            >
+              {isLoading ? 'Analyzing...' : 'Get Suggestions'}
+            </Button>
+          </div>
         </CardContent>
       </Card>
+
+      {analysis && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="font-headline text-xl">
+              Your Recommended Courses
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="whitespace-pre-wrap rounded-md bg-muted p-4 font-body text-sm text-muted-foreground">
+              {analysis.recommendedCourses}
+            </div>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }
