@@ -1,0 +1,195 @@
+/**
+ * @file firestore.rules
+ * @description Security rules for the CareerConnect Hub Firestore database.
+ *
+ * ## Core Philosophy
+ * This ruleset enforces a strict user-ownership model. All user-specific data, including profiles,
+ * job postings, training courses, and enrollments, is private and can only be accessed by the
+ * owner. Job applications are a special case, representing a shared resource accessible only by
+ * the applicant and the relevant employer.
+ *
+ * ## Data Structure
+ * The primary data structure is user-centric, with most data nested under the /users/{userId} path.
+ * This leverages path-based security for clear ownership. Job applications are stored in a top-level
+ * collection to simplify rules for resources with multiple stakeholders (applicant and employer).
+ *
+ * ## Key Security Decisions
+ * - User profiles are private. Users can create, read, update, and delete their own profile but cannot
+ *   list or view profiles of other users.
+ * - All user-specific subcollections (jobPostings, trainingCourses, courseEnrollments) are private
+ *   to the user specified in the path.
+ * - Job applications are accessible only to the two parties involved: the job seeker who applied
+ *   and the employer who posted the job.
+ * - Querying (list) is restricted to ensure users can only retrieve data they own or are a party to.
+ *
+ * ## Denormalization for Authorization
+ * To create simpler and more performant rules, this security model relies on denormalization.
+ * Specifically, the `jobApplications` documents are expected to contain both a `jobSeekerId`
+ * and an `employerId`. Storing the `employerId` directly on the application document avoids
+ * costly and slow `get()` calls to the original job posting document during rule evaluation,
+ * which is a critical pattern for scalable security.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // -------------------------------------------------------------------------
+    // Helper Functions
+    // -------------------------------------------------------------------------
+
+    /**
+     * Checks if the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the authenticated user's UID matches the provided userId.
+     * This is the primary function for establishing document ownership.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * Checks for ownership on an existing document. Used for update and delete
+     * operations to prevent acting on non-existent data.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    /**
+     * Validates that an incoming document's ownership field (e.g., 'creatorId')
+     * matches the authenticated user's UID.
+     */
+    function isCreatingOwnDoc(ownerField) {
+      return request.resource.data[ownerField] == request.auth.uid;
+    }
+    
+    /**
+     * Validates that a critical ownership field is immutable during an update.
+     * This prevents re-assigning a document to a different owner.
+     */
+    function ownerFieldIsImmutable(ownerField) {
+      return request.resource.data[ownerField] == resource.data[ownerField];
+    }
+
+    /**
+     * Checks if the requesting user is the job seeker associated with an application.
+     */
+    function isJobApplicant(applicationData) {
+      return isSignedIn() && request.auth.uid == applicationData.jobSeekerId;
+    }
+    
+    /**
+     * Checks if the requesting user is the employer associated with an application.
+     * CRITICAL: This requires the `employerId` to be denormalized onto the
+     * JobApplication document.
+     */
+    function isJobEmployer(applicationData) {
+      return isSignedIn() && request.auth.uid == applicationData.employerId;
+    }
+
+
+    // -------------------------------------------------------------------------
+    // User Profile Rules
+    // -------------------------------------------------------------------------
+
+    /**
+     * @description A user can create, read, update, and delete their own profile.
+     *              Users are explicitly forbidden from listing or reading other user profiles.
+     * @path        /users/{userId}
+     * @allow       A newly signed-up user with auth.uid 'user123' can (create) their profile at /users/user123.
+     * @deny        A user with auth.uid 'user456' cannot (get) the profile at /users/user123.
+     * @principle   Restricts access to a user's own data tree and enforces self-creation.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && isCreatingOwnDoc('id');
+      allow update: if isExistingOwner(userId) && ownerFieldIsImmutable('id');
+      allow delete: if isExistingOwner(userId);
+
+      // -----------------------------------------------------------------------
+      // Job Posting Rules (Employer Subcollection)
+      // -----------------------------------------------------------------------
+      
+      /**
+       * @description An employer can manage the job postings under their own profile.
+       * @path        /users/{userId}/jobPostings/{jobPostingId}
+       * @allow       An employer ('user123') can (create) a new job posting at /users/user123/jobPostings/jobABC.
+       * @deny        A job seeker ('user456') cannot (list) job postings from /users/user123/jobPostings.
+       * @principle   Enforces path-based ownership for a user's private subcollection.
+       */
+      match /jobPostings/{jobPostingId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isCreatingOwnDoc('employerId');
+        allow update: if isExistingOwner(userId) && ownerFieldIsImmutable('employerId');
+        allow delete: if isExistingOwner(userId);
+      }
+
+      // -----------------------------------------------------------------------
+      // Training Course Rules (Trainer Subcollection)
+      // -----------------------------------------------------------------------
+
+      /**
+       * @description A trainer can manage the training courses under their own profile.
+       * @path        /users/{userId}/trainingCourses/{trainingCourseId}
+       * @allow       A trainer ('user123') can (create) a new course at /users/user123/trainingCourses/courseABC.
+       * @deny        A learner ('user456') cannot (update) a course at /users/user123/trainingCourses/courseABC.
+       * @principle   Enforces path-based ownership for a user's private subcollection.
+       */
+      match /trainingCourses/{trainingCourseId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isCreatingOwnDoc('trainerId');
+        allow update: if isExistingOwner(userId) && ownerFieldIsImmutable('trainerId');
+        allow delete: if isExistingOwner(userId);
+      }
+      
+      // -----------------------------------------------------------------------
+      // Course Enrollment Rules (Learner Subcollection)
+      // -----------------------------------------------------------------------
+      
+      /**
+       * @description A learner can manage their course enrollments under their own profile.
+       * @path        /users/{userId}/courseEnrollments/{courseEnrollmentId}
+       * @allow       A learner ('user123') can (create) a new enrollment at /users/user123/courseEnrollments/enrollmentABC.
+       * @deny        Another user ('user456') cannot (get) an enrollment from /users/user123/courseEnrollments/enrollmentABC.
+       * @principle   Enforces path-based ownership for a user's private subcollection.
+       */
+      match /courseEnrollments/{courseEnrollmentId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isCreatingOwnDoc('learnerId');
+        allow update: if isExistingOwner(userId) && ownerFieldIsImmutable('learnerId');
+        allow delete: if isExistingOwner(userId);
+      }
+    }
+    
+    // -------------------------------------------------------------------------
+    // Job Application Rules
+    // -------------------------------------------------------------------------
+    
+    /**
+     * @description Controls access to job applications, which are shared between a job seeker and an employer.
+     *              CRITICAL: These rules assume that an `employerId` field is denormalized onto every
+     *              JobApplication document for secure and performant access checks.
+     * @path        /jobApplications/{jobApplicationId}
+     * @allow       A job seeker ('user123') can (create) an application with `jobSeekerId: 'user123'`.
+     * @allow       An employer ('user456') can (get) an application where `resource.data.employerId == 'user456'`.
+     * @deny        A job seeker ('user123') cannot (update) their application after it has been created.
+     * @principle   Implements a Closed Collaborators model where access is granted only to UIDs stored on the document.
+     */
+    match /jobApplications/{jobApplicationId} {
+      allow get: if isSignedIn() && (isJobApplicant(resource.data) || isJobEmployer(resource.data));
+      allow list: if isSignedIn() && (request.query.jobSeekerId == request.auth.uid || request.query.employerId == request.auth.uid);
+      allow create: if isSignedIn() && isJobApplicant(request.resource.data);
+      allow update: if resource != null && isJobEmployer(resource.data);
+      allow delete: if resource != null && isJobApplicant(resource.data);
+    }
+  }
+}

@@ -34,7 +34,7 @@ const userQueryPrompt = ai.definePrompt({
   name: 'userQueryPrompt',
   input: {schema: UserQueryInputSchema},
   output: {schema: UserQueryOutputSchema},
-  model: googleAI.model('gemini-pro'),
+  model: googleAI.model('gemini-2.5-flash'),
   prompt: `You are an AI assistant. A user has a query. Provide a clear, well-structured, and accurate response.
 
   User Query: {{{query}}}

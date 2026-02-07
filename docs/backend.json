@@ -1,0 +1,364 @@
+{
+  "entities": {
+    "UserProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserProfile",
+      "type": "object",
+      "description": "Represents a user profile in the CareerConnect Hub application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserProfile entity."
+        },
+        "userType": {
+          "type": "string",
+          "description": "The type of user (Employer, Job Seeker, Learner, Trainer)."
+        },
+        "firstName": {
+          "type": "string",
+          "description": "The first name of the user."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "The last name of the user."
+        },
+        "email": {
+          "type": "string",
+          "description": "The email address of the user.",
+          "format": "email"
+        },
+        "skills": {
+          "type": "array",
+          "description": "An array of skills the user possesses.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "availability": {
+          "type": "string",
+          "description": "User's availability (e.g., full-time, part-time)."
+        },
+        "interests": {
+          "type": "string",
+          "description": "User's areas of interests."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the user profile was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the user profile was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userType",
+        "firstName",
+        "lastName",
+        "email",
+        "skills",
+        "availability",
+        "interests"
+      ]
+    },
+    "JobPosting": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "JobPosting",
+      "type": "object",
+      "description": "Represents a job posting created by an employer.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the JobPosting entity."
+        },
+        "employerId": {
+          "type": "string",
+          "description": "Reference to Employer's UserProfile. (Relationship: UserProfile 1:N JobPosting)"
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the job posting."
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed description of the job."
+        },
+        "requiredSkills": {
+          "type": "array",
+          "description": "An array of required skills for the job.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "location": {
+          "type": "string",
+          "description": "Location of the job."
+        },
+        "salary": {
+          "type": "number",
+          "description": "Salary for the job."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the job posting was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the job posting was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "employerId",
+        "title",
+        "description",
+        "requiredSkills",
+        "location",
+        "salary"
+      ]
+    },
+    "JobApplication": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "JobApplication",
+      "type": "object",
+      "description": "Represents a job application submitted by a job seeker.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the JobApplication entity."
+        },
+        "jobSeekerId": {
+          "type": "string",
+          "description": "Reference to the JobSeeker's UserProfile. (Relationship: UserProfile 1:N JobApplication)"
+        },
+        "jobPostingId": {
+          "type": "string",
+          "description": "Reference to the JobPosting. (Relationship: JobPosting 1:N JobApplication)"
+        },
+        "applicationDate": {
+          "type": "string",
+          "description": "Date when the application was submitted.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the application (e.g., pending, reviewed, rejected, accepted)."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Any notes or comments related to the application."
+        }
+      },
+      "required": [
+        "id",
+        "jobSeekerId",
+        "jobPostingId",
+        "applicationDate",
+        "status"
+      ]
+    },
+    "TrainingCourse": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "TrainingCourse",
+      "type": "object",
+      "description": "Represents a training course offered by a trainer.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the TrainingCourse entity."
+        },
+        "trainerId": {
+          "type": "string",
+          "description": "Reference to the Trainer's UserProfile. (Relationship: UserProfile 1:N TrainingCourse)"
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the training course."
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed description of the training course."
+        },
+        "content": {
+          "type": "string",
+          "description": "Content of the training course."
+        },
+        "schedule": {
+          "type": "string",
+          "description": "Schedule of the training course."
+        },
+        "price": {
+          "type": "number",
+          "description": "Price of the training course."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the training course was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the training course was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "trainerId",
+        "title",
+        "description",
+        "content",
+        "schedule",
+        "price"
+      ]
+    },
+    "CourseEnrollment": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "CourseEnrollment",
+      "type": "object",
+      "description": "Represents a learner's enrollment in a training course.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the CourseEnrollment entity."
+        },
+        "learnerId": {
+          "type": "string",
+          "description": "Reference to the Learner's UserProfile. (Relationship: UserProfile 1:N CourseEnrollment)"
+        },
+        "courseId": {
+          "type": "string",
+          "description": "Reference to the TrainingCourse. (Relationship: TrainingCourse 1:N CourseEnrollment)"
+        },
+        "enrollmentDate": {
+          "type": "string",
+          "description": "Date when the learner enrolled in the course.",
+          "format": "date-time"
+        },
+        "completionStatus": {
+          "type": "string",
+          "description": "Status of the course completion (e.g., in progress, completed)."
+        },
+        "certificateURL": {
+          "type": "string",
+          "description": "URL to the completion certificate."
+        }
+      },
+      "required": [
+        "id",
+        "learnerId",
+        "courseId",
+        "enrollmentDate",
+        "completionStatus"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "UserProfile",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "Stores user profiles. Each document is identified by the user's UID. Includes fields for user type, personal details, skills, and availability.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The Firebase Auth UID of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/jobPostings/{jobPostingId}",
+        "definition": {
+          "entityName": "JobPosting",
+          "schema": {
+            "$ref": "#/backend/entities/JobPosting"
+          },
+          "description": "Stores job postings created by employers. Located as a subcollection of the employer's user profile.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The Firebase Auth UID of the employer."
+            },
+            {
+              "name": "jobPostingId",
+              "description": "The unique ID of the job posting."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/jobApplications/{jobApplicationId}",
+        "definition": {
+          "entityName": "JobApplication",
+          "schema": {
+            "$ref": "#/backend/entities/JobApplication"
+          },
+          "description": "Stores job applications submitted by job seekers. Includes denormalized 'jobSeekerId' and 'employerId' for authorization independence.",
+          "params": [
+            {
+              "name": "jobApplicationId",
+              "description": "The unique ID of the job application."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/trainingCourses/{trainingCourseId}",
+        "definition": {
+          "entityName": "TrainingCourse",
+          "schema": {
+            "$ref": "#/backend/entities/TrainingCourse"
+          },
+          "description": "Stores training courses offered by trainers. Located as a subcollection of the trainer's user profile.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The Firebase Auth UID of the trainer."
+            },
+            {
+              "name": "trainingCourseId",
+              "description": "The unique ID of the training course."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/courseEnrollments/{courseEnrollmentId}",
+        "definition": {
+          "entityName": "CourseEnrollment",
+          "schema": {
+            "$ref": "#/backend/entities/CourseEnrollment"
+          },
+          "description": "Stores course enrollments for learners. Located as a subcollection of the learner's user profile.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The Firebase Auth UID of the learner."
+            },
+            {
+              "name": "courseEnrollmentId",
+              "description": "The unique ID of the course enrollment."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to support the CareerConnect Hub application, connecting job providers, job seekers, learners, and trainers. It leverages path-based ownership and denormalization to ensure secure and scalable data access. The structure prioritizes Authorization Independence by denormalizing authorization data, avoiding hierarchical dependencies and `get()` calls in security rules.  \n\n**Authorization Independence:** User profiles are stored under `/users/{userId}`.  Job postings, training courses, and course enrollments are stored as subcollections of the corresponding user profiles, enabling path-based ownership.  Job applications, which involve both job seekers and employers, are stored in a top-level collection, with both `jobSeekerId` and the `employerId` denormalized into each document.  This ensures that security rules for job applications can be written without needing to fetch the associated job posting or user profiles.  \n\n**QAPs (Rules are not Filters):** Segregation of user profiles by type (Employer, JobSeeker, Learner, Trainer) is implicitly achieved via the `userType` property within the `/users/{userId}` collection, each profile can be queried via the user id, which maps to the Firebase Auth UID. This allows simple and secure `list` operations for each type of user. Job postings and training courses are also segregated based on their parent user profile.\n\n**Data Clarity and Predictability:** Explicit state modeling is used within `JobApplication` entity via the `status` field. Semantic naming conventions are followed throughout the structure. Wildcards are descriptive and consistent."
+  }
+}
