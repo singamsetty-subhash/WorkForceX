@@ -12,7 +12,7 @@
         },
         "userType": {
           "type": "string",
-          "description": "The type of user (Employer, Job Seeker, Learner, Trainer, Admin)."
+          "description": "The type of user (Employer, Job Seeker, Learner, Trainer, Admin, Institution)."
         },
         "firstName": {
           "type": "string",
@@ -21,6 +21,10 @@
         "lastName": {
           "type": "string",
           "description": "The last name of the user."
+        },
+        "institutionName": {
+          "type": "string",
+          "description": "The name of the institution, if the user type is 'institution'."
         },
         "email": {
           "type": "string",

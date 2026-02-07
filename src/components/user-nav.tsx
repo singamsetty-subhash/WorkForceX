@@ -13,12 +13,20 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { useAuth, useUser } from '@/firebase';
+import { useAuth, useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { signOut } from 'firebase/auth';
+import { doc } from 'firebase/firestore';
 
 export function UserNav() {
   const auth = useAuth();
   const { user } = useUser();
+  const firestore = useFirestore();
+
+  const userProfileRef = useMemoFirebase(
+    () => (user ? doc(firestore, 'users', user.uid) : null),
+    [firestore, user]
+  );
+  const { data: userProfile } = useDoc(userProfileRef);
 
   const handleLogout = () => {
     signOut(auth);
@@ -43,7 +51,12 @@ export function UserNav() {
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
             <p className="text-sm font-medium leading-none">
-              {user?.displayName || 'User Name'}
+              {userProfile?.institutionName ||
+                (userProfile?.firstName
+                  ? `${userProfile.firstName} ${
+                      userProfile.lastName || ''
+                    }`.trim()
+                  : user?.displayName || 'User Name')}
             </p>
             <p className="text-xs leading-none text-muted-foreground">
               {user?.email || 'user@email.com'}

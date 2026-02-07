@@ -169,6 +169,21 @@ export default function DashboardPage() {
             href: '/admin',
           },
         ];
+      case 'institution':
+        return [
+          {
+            title: 'Active Postings',
+            value: '...',
+            icon: Briefcase,
+            href: '/dashboard/jobs',
+          },
+          {
+            title: 'Managed Courses',
+            value: '...',
+            icon: BookOpen,
+            href: '/dashboard/training',
+          },
+        ];
       default:
         return [];
     }
@@ -199,7 +214,8 @@ export default function DashboardPage() {
         <div>
           <h1 className="font-headline text-3xl font-bold tracking-tight">
             Welcome back,{' '}
-            {userProfile?.firstName ||
+            {userProfile?.institutionName ||
+              userProfile?.firstName ||
               user?.displayName ||
               user?.email ||
               'User'}
@@ -318,7 +334,7 @@ export default function DashboardPage() {
               </Button>
             </div>
           )}
-          {userType === 'employer' && (
+          {(userType === 'employer' || userType === 'institution') && (
             <div className="flex items-center gap-4 rounded-md border p-4">
               <Briefcase className="h-6 w-6 text-primary" />
               <div>
@@ -332,7 +348,7 @@ export default function DashboardPage() {
               </Button>
             </div>
           )}
-          {userType === 'trainer' && (
+          {(userType === 'trainer' || userType === 'institution') && (
             <div className="flex items-center gap-4 rounded-md border p-4">
               <BookOpen className="h-6 w-6 text-primary" />
               <div>
@@ -349,7 +365,9 @@ export default function DashboardPage() {
           {userType !== 'job_seeker' &&
             userType !== 'learner' &&
             userType !== 'employer' &&
-            userType !== 'trainer' && (
+            userType !== 'trainer' &&
+            userType !== 'institution' &&
+            userType !== 'admin' && (
               <p className="text-muted-foreground">
                 Your dashboard is being set up. More features coming soon!
               </p>

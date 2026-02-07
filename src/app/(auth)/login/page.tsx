@@ -74,6 +74,15 @@ const signupSchema = z.object({
   resume: z.any().optional(),
 });
 
+const institutionSignupSchema = z.object({
+  institutionName: z.string().min(1, { message: 'Institution name is required.' }),
+  email: z.string().email({ message: 'Invalid email address.' }),
+  password: z
+    .string()
+    .min(6, { message: 'Password must be at least 6 characters.' }),
+});
+
+
 export default function LoginPage() {
   const router = useRouter();
   const auth = useAuth();
@@ -97,6 +106,11 @@ export default function LoginPage() {
   const signupForm = useForm<z.infer<typeof signupSchema>>({
     resolver: zodResolver(signupSchema),
     defaultValues: { email: '', password: '', role: undefined },
+  });
+
+  const institutionForm = useForm<z.infer<typeof institutionSignupSchema>>({
+    resolver: zodResolver(institutionSignupSchema),
+    defaultValues: { institutionName: '', email: '', password: '' },
   });
 
   const selectedRole = signupForm.watch('role');
@@ -176,6 +190,51 @@ export default function LoginPage() {
     }
   }
 
+  async function onInstitutionSignupSubmit(values: z.infer<typeof institutionSignupSchema>) {
+    setIsSigningUp(true);
+    try {
+      const userCredential = await createUserWithEmailAndPassword(
+        auth,
+        values.email,
+        values.password
+      );
+      const user = userCredential.user;
+
+      const userProfile = {
+        id: user.uid,
+        userType: 'institution',
+        email: user.email,
+        institutionName: values.institutionName,
+        firstName: '',
+        lastName: '',
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      };
+
+      const userDocRef = doc(firestore, 'users', user.uid);
+      setDocumentNonBlocking(userDocRef, userProfile, { merge: false });
+
+      const newUserEvent = {
+        userId: user.uid,
+        email: user.email,
+        userType: 'institution',
+        createdAt: serverTimestamp(),
+      };
+      const newUserEventsRef = collection(firestore, 'newUserEvents');
+      addDocumentNonBlocking(newUserEventsRef, newUserEvent);
+
+      router.push('/dashboard');
+    } catch (error: any) {
+      toast({
+        variant: 'destructive',
+        title: 'Sign up failed',
+        description: error.message,
+      });
+    } finally {
+      setIsSigningUp(false);
+    }
+  }
+
   if (isUserLoading || user) {
     return (
       <div className="w-[400px] flex flex-col items-center space-y-4">
@@ -209,9 +268,10 @@ export default function LoginPage() {
         </span>
       </Link>
       <Tabs defaultValue="login" className="w-[400px]">
-        <TabsList className="grid w-full grid-cols-2">
+        <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="login">Sign In</TabsTrigger>
           <TabsTrigger value="signup">Sign Up</TabsTrigger>
+          <TabsTrigger value="institution">Institutions</TabsTrigger>
         </TabsList>
         <TabsContent value="login">
           <Card>
@@ -382,6 +442,85 @@ export default function LoginPage() {
                     disabled={isSigningUp}
                   >
                     {isSigningUp ? 'Creating Account...' : 'Create Account'}
+                  </Button>
+                </form>
+              </Form>
+            </CardContent>
+          </Card>
+        </TabsContent>
+        <TabsContent value="institution">
+          <Card>
+            <CardHeader>
+              <CardTitle className="font-headline">Institution Sign Up</CardTitle>
+              <CardDescription>
+                Register your institution to connect with talent and learners.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Form {...institutionForm}>
+                <form
+                  onSubmit={institutionForm.handleSubmit(onInstitutionSignupSubmit)}
+                  className="space-y-4"
+                >
+                  <FormField
+                    control={institutionForm.control}
+                    name="institutionName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Institution Name</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="e.g. State University"
+                            {...field}
+                            disabled={isSigningUp}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={institutionForm.control}
+                    name="email"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Email</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="contact@institution.edu"
+                            {...field}
+                            type="email"
+                            disabled={isSigningUp}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={institutionForm.control}
+                    name="password"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Password</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="••••••••"
+                            {...field}
+                            type="password"
+                            disabled={isSigningUp}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <Button
+                    type="submit"
+                    className="w-full"
+                    disabled={isSigningUp}
+                  >
+                    {isSigningUp ? 'Creating Account...' : 'Create Institution Account'}
                   </Button>
                 </form>
               </Form>

@@ -163,7 +163,7 @@ const JobCard = ({
     </CardContent>
     <CardFooter>
       {userType === 'job_seeker' && <Button>Apply Now</Button>}
-      {userType === 'employer' && <Button variant="outline">Edit</Button>}
+      {(userType === 'employer' || userType === 'institution') && <Button variant="outline">Edit</Button>}
     </CardFooter>
   </Card>
 );
@@ -207,8 +207,8 @@ export default function JobsPage() {
   );
 
   const renderJobCards = () => {
-    // Employer View
-    if (userType === 'employer') {
+    // Employer or Institution View
+    if (userType === 'employer' || userType === 'institution') {
       if (isLoading) {
         return (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -273,7 +273,7 @@ export default function JobsPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="font-headline text-3xl font-bold tracking-tight">
-            {userType === 'employer' ? 'Your Job Postings' : 'Job Board'}
+            {(userType === 'employer' || userType === 'institution') ? 'Your Job Postings' : 'Job Board'}
           </h1>
           <p className="text-muted-foreground">
             {userType === 'job_seeker'
@@ -281,7 +281,7 @@ export default function JobsPage() {
               : 'Manage your job postings.'}
           </p>
         </div>
-        {userType === 'employer' && (
+        {(userType === 'employer' || userType === 'institution') && (
           <Dialog open={isPostJobOpen} onOpenChange={setPostJobOpen}>
             <DialogTrigger asChild>
               <Button>
@@ -309,7 +309,7 @@ export default function JobsPage() {
         />
       </div>
 
-      {isLoading && userType !== 'employer' ? (
+      {isLoading && userType !== 'employer' && userType !== 'institution' ? (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {[...Array(6)].map((_, i) => (
             <SkeletonCard key={i} />

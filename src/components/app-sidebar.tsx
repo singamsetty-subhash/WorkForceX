@@ -77,7 +77,8 @@ export default function AppSidebar() {
 
           {(userType === 'job_seeker' ||
             userType === 'employer' ||
-            userType === 'admin') && (
+            userType === 'admin' ||
+            userType === 'institution') && (
             <SidebarMenuItem>
               <Link href="/dashboard/jobs">
                 <SidebarMenuButton
@@ -94,7 +95,8 @@ export default function AppSidebar() {
           {(userType === 'job_seeker' ||
             userType === 'learner' ||
             userType === 'trainer' ||
-            userType === 'admin') && (
+            userType === 'admin' ||
+            userType === 'institution') && (
             <SidebarMenuItem>
               <Link href="/dashboard/training">
                 <SidebarMenuButton
@@ -167,11 +169,12 @@ export default function AppSidebar() {
           </Avatar>
           <div className="flex flex-1 flex-col overflow-hidden text-sm">
             <span className="truncate font-medium">
-              {userProfile?.firstName
-                ? `${userProfile.firstName} ${
-                    userProfile.lastName || ''
-                  }`.trim()
-                : user?.displayName || 'User Name'}
+              {userProfile?.institutionName ||
+                (userProfile?.firstName
+                  ? `${userProfile.firstName} ${
+                      userProfile.lastName || ''
+                    }`.trim()
+                  : user?.displayName || 'User Name')}
             </span>
             <span className="truncate text-xs text-sidebar-foreground/70">
               {user?.email || 'user@email.com'}
@@ -190,5 +193,3 @@ export default function AppSidebar() {
     </>
   );
 }
-
-    

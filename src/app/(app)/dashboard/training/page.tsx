@@ -149,7 +149,7 @@ export default function TrainingPage() {
             Discover courses to enhance your skills.
           </p>
         </div>
-        {userType === 'trainer' && (
+        {(userType === 'trainer' || userType === 'institution') && (
           <Dialog open={isCreateDialogOpen} onOpenChange={setCreateDialogOpen}>
             <DialogTrigger asChild>
               <Button>
@@ -231,7 +231,7 @@ export default function TrainingPage() {
                     ${course.price.toFixed(2)}
                   </Badge>
                   {userType === 'learner' && <Button>Enroll</Button>}
-                  {userType === 'trainer' && course.trainerId === user?.uid && <Button variant="outline">Edit</Button>}
+                  {(userType === 'trainer' || userType === 'institution') && course.trainerId === user?.uid && <Button variant="outline">Edit</Button>}
                 </CardFooter>
               </Card>
             ))
