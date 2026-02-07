@@ -4,7 +4,7 @@
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "UserProfile",
       "type": "object",
-      "description": "Represents a user profile in the CareerConnect Hub application.",
+      "description": "Represents a user profile in the WorkForce X application.",
       "properties": {
         "id": {
           "type": "string",
@@ -403,6 +403,8 @@
         }
       }
     ],
-    "reasoning": "The Firestore data structure is designed to support the CareerConnect Hub application, connecting job providers, job seekers, learners, and trainers. It leverages path-based ownership and denormalization to ensure secure and scalable data access. The structure prioritizes Authorization Independence by denormalizing authorization data, avoiding hierarchical dependencies and `get()` calls in security rules.  \n\n**Authorization Independence:** User profiles are stored under `/users/{userId}`. Job postings are stored as a subcollection of the employer's user profile. To facilitate a public marketplace, training courses are stored in a top-level collection `/trainingCourses`, with a `trainerId` field for ownership. Job applications and course enrollments are also in top-level collections, with denormalized IDs (`jobSeekerId`/`employerId` and `learnerId`/`trainerId` respectively) to allow security rules to be written without needing to fetch associated documents. \n\n**QAPs (Rules are not Filters):** Segregation of user profiles by type is implicitly achieved via the `userType` property. This allows simple and secure `list` operations for each type of user. The top-level collections for courses, applications, and enrollments are designed to be queried securely by user roles and ownership IDs.\n\n**Data Clarity and Predictability:** Explicit state modeling is used within `JobApplication` entity via the `status` field and in `CourseEnrollment` via `completionStatus`. Semantic naming conventions are followed throughout the structure. Wildcards are descriptive and consistent."
+    "reasoning": "The Firestore data structure is designed to support the WorkForce X application, connecting job providers, job seekers, learners, and trainers. It leverages path-based ownership and denormalization to ensure secure and scalable data access. The structure prioritizes Authorization Independence by denormalizing authorization data, avoiding hierarchical dependencies and `get()` calls in security rules.  \n\n**Authorization Independence:** User profiles are stored under `/users/{userId}`. Job postings are stored as a subcollection of the employer's user profile. To facilitate a public marketplace, training courses are stored in a top-level collection `/trainingCourses`, with a `trainerId` field for ownership. Job applications and course enrollments are also in top-level collections, with denormalized IDs (`jobSeekerId`/`employerId` and `learnerId`/`trainerId` respectively) to allow security rules to be written without needing to fetch associated documents. \n\n**QAPs (Rules are not Filters):** Segregation of user profiles by type is implicitly achieved via the `userType` property. This allows simple and secure `list` operations for each type of user. The top-level collections for courses, applications, and enrollments are designed to be queried securely by user roles and ownership IDs.\n\n**Data Clarity and Predictability:** Explicit state modeling is used within `JobApplication` entity via the `status` field and in `CourseEnrollment` via `completionStatus`. Semantic naming conventions are followed throughout the structure. Wildcards are descriptive and consistent."
   }
 }
+
+    

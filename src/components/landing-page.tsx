@@ -74,7 +74,7 @@ export default function LandingPage() {
         <div className="container flex h-14 items-center">
           <Link href="/" className="mr-6 flex items-center space-x-2">
             <Logo className="h-6 w-6" />
-            <span className="font-bold font-headline">CareerConnect Hub</span>
+            <span className="font-bold font-headline">WorkForce X</span>
           </Link>
           <div className="flex flex-1 items-center justify-end space-x-4">
             <nav className="flex items-center space-x-2">
@@ -96,7 +96,7 @@ export default function LandingPage() {
                     Connect, Learn, and Grow Your Career
                   </h1>
                   <p className="max-w-[600px] text-muted-foreground md:text-xl">
-                    CareerConnect Hub is your all-in-one platform for jobs,
+                    WorkForce X is your all-in-one platform for jobs,
                     skills, and professional development. Bridge the gap between
                     ambition and opportunity.
                   </p>
@@ -159,7 +159,7 @@ export default function LandingPage() {
               </h2>
               <p className="mx-auto max-w-[600px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
                 Whether you're hiring, job hunting, learning, or teaching,
-                CareerConnect Hub provides the tools you need to thrive.
+                WorkForce X provides the tools you need to thrive.
               </p>
             </div>
             <div className="grid w-full grid-cols-1 gap-6 pt-12 sm:grid-cols-2 lg:grid-cols-4">
@@ -198,7 +198,7 @@ export default function LandingPage() {
           <div className="flex flex-col items-center gap-4 px-8 md:flex-row md:gap-2 md:px-0">
             <Logo className="h-6 w-6" />
             <p className="text-center text-sm leading-loose text-muted-foreground md:text-left">
-              © {new Date().getFullYear()} CareerConnect Hub. All rights
+              © {new Date().getFullYear()} WorkForce X. All rights
               reserved.
             </p>
           </div>
@@ -215,3 +215,5 @@ export default function LandingPage() {
     </div>
   );
 }
+
+    

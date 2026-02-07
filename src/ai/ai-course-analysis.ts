@@ -42,7 +42,7 @@ const courseAnalysisPrompt = ai.definePrompt({
   input: {schema: CourseAnalysisInputSchema},
   output: {schema: CourseAnalysisOutputSchema},
   model: googleAI.model('gemini-pro'),
-  prompt: `You are an AI career advisor. A new user has just signed up on the CareerConnect Hub platform. Your task is to recommend a set of initial training courses based on their role to help them get started.
+  prompt: `You are an AI career advisor. A new user has just signed up on the WorkForce X platform. Your task is to recommend a set of initial training courses based on their role to help them get started.
 
   Provide detailed and actionable recommendations. Format the output as a markdown list. For each recommended course, provide a short description and explain why it is relevant for their role.
 
@@ -61,3 +61,5 @@ const courseAnalysisFlow = ai.defineFlow(
     return output!;
   }
 );
+
+    

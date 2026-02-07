@@ -57,7 +57,7 @@ export default function AppSidebar() {
         <Link href="/dashboard" className="flex items-center gap-2">
           <Logo className="size-6 text-primary" />
           <span className="font-headline text-lg font-semibold text-primary group-data-[collapsible=icon]:hidden">
-            CareerConnect
+            WorkForce X
           </span>
         </Link>
       </SidebarHeader>
@@ -190,3 +190,5 @@ export default function AppSidebar() {
     </>
   );
 }
+
+    

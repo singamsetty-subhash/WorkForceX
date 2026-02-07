@@ -148,7 +148,7 @@ export default function LoginPage() {
         <Link href="/" className="flex items-center space-x-2 text-foreground">
           <Logo className="h-6 w-6" />
           <span className="text-xl font-bold font-headline">
-            CareerConnect Hub
+            WorkForce X
           </span>
         </Link>
         <Card className="w-full">
@@ -171,7 +171,7 @@ export default function LoginPage() {
       <Link href="/" className="flex items-center space-x-2 text-foreground">
         <Logo className="h-6 w-6" />
         <span className="text-xl font-bold font-headline">
-          CareerConnect Hub
+          WorkForce X
         </span>
       </Link>
       <Tabs defaultValue="login" className="w-[400px]">
@@ -326,4 +326,6 @@ export default function LoginPage() {
     </div>
   );
 }
+    
+
     

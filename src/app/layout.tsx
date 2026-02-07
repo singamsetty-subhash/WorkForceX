@@ -3,7 +3,7 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'CareerConnect Hub',
+  title: 'WorkForce X',
   description:
     'A platform connecting job providers, job seekers, skill learners, and trainers.',
 };
@@ -34,3 +34,5 @@ export default function RootLayout({
     </html>
   );
 }
+
+    
