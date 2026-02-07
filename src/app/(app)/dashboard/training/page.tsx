@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { collection, query } from 'firebase/firestore';
-import { PlusCircle } from 'lucide-react';
+import { PlusCircle, Search } from 'lucide-react';
 import Image from 'next/image';
 
 import { Button } from '@/components/ui/button';
@@ -27,6 +27,7 @@ import { CreateCourseForm } from '@/components/create-course-form';
 import { doc } from 'firebase/firestore';
 import { Badge } from '@/components/ui/badge';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { Input } from '@/components/ui/input';
 
 // Find a generic image for DB courses
 const defaultCourseImage = PlaceHolderImages.find(img => img.id === 'learner-image');
@@ -93,6 +94,7 @@ export default function TrainingPage() {
   const { user } = useUser();
   const firestore = useFirestore();
   const [isCreateDialogOpen, setCreateDialogOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   
   const userProfileRef = useMemoFirebase(
     () => (user ? doc(firestore, 'users', user.uid) : null),
@@ -117,11 +119,16 @@ export default function TrainingPage() {
         coursesToDisplay = mockCourses;
     }
   }
+  
+  const filteredCourses = coursesToDisplay.filter(course => 
+    course.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    course.description.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="font-headline text-3xl font-bold tracking-tight">
             Training Marketplace
@@ -148,6 +155,16 @@ export default function TrainingPage() {
         )}
       </div>
 
+      <div className="relative">
+        <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
+        <Input
+            placeholder="Search for courses by title or description..."
+            className="w-full pl-10"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+        />
+      </div>
+
       {isLoading ? (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {[...Array(6)].map((_, i) => (
@@ -169,8 +186,8 @@ export default function TrainingPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {coursesToDisplay && coursesToDisplay.length > 0 ? (
-            coursesToDisplay.map((course: any) => (
+          {filteredCourses && filteredCourses.length > 0 ? (
+            filteredCourses.map((course: any) => (
               <Card key={course.id} className="flex flex-col">
                 <CardHeader>
                    {course.image && <div className="relative mb-4 h-40 w-full overflow-hidden rounded-md">
@@ -193,7 +210,10 @@ export default function TrainingPage() {
             ))
           ) : (
             <p className="col-span-full text-center text-muted-foreground">
-              No courses available yet. {userType === 'trainer' && "Why don't you create one?"}
+              {searchQuery 
+                ? `No courses found for "${searchQuery}".` 
+                : `No courses available yet. ${userType === 'trainer' ? "Why don't you create one?" : ''}`
+              }
             </p>
           )}
         </div>
