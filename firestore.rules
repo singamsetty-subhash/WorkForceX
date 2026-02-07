@@ -82,6 +82,14 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == applicationData.employerId;
     }
 
+    function isCourseLearner(enrollmentData) { 
+      return isSignedIn() && request.auth.uid == enrollmentData.learnerId;
+    }
+
+    function isCourseTrainer(enrollmentData) {
+      return isSignedIn() && request.auth.uid == enrollmentData.trainerId;
+    }
+
     /**
      * Checks if the user has an 'admin' role.
      * NOTE: This incurs a document read on every protected request.
@@ -114,30 +122,6 @@ service cloud.firestore {
         allow update: if isExistingOwner(userId) && ownerFieldIsImmutable('employerId');
         allow delete: if isExistingOwner(userId);
       }
-
-      // -----------------------------------------------------------------------
-      // Training Course Rules (Trainer Subcollection)
-      // -----------------------------------------------------------------------
-
-      match /trainingCourses/{trainingCourseId} {
-        allow get: if isOwner(userId) || isAdmin();
-        allow list: if isOwner(userId) || isAdmin();
-        allow create: if isOwner(userId) && isCreatingOwnDoc('trainerId');
-        allow update: if isExistingOwner(userId) && ownerFieldIsImmutable('trainerId');
-        allow delete: if isExistingOwner(userId);
-      }
-      
-      // -----------------------------------------------------------------------
-      // Course Enrollment Rules (Learner Subcollection)
-      // -----------------------------------------------------------------------
-      
-      match /courseEnrollments/{courseEnrollmentId} {
-        allow get: if isOwner(userId) || isAdmin();
-        allow list: if isOwner(userId) || isAdmin();
-        allow create: if isOwner(userId) && isCreatingOwnDoc('learnerId');
-        allow update: if isExistingOwner(userId) && ownerFieldIsImmutable('learnerId');
-        allow delete: if isExistingOwner(userId);
-      }
     }
     
     // -------------------------------------------------------------------------
@@ -151,5 +135,29 @@ service cloud.firestore {
       allow update: if (resource != null && isJobEmployer(resource.data)) || isAdmin();
       allow delete: if (resource != null && (isJobApplicant(resource.data) || isAdmin()));
     }
+
+    // -------------------------------------------------------------------------
+    // Training Course Rules
+    // -------------------------------------------------------------------------
+
+    match /trainingCourses/{trainingCourseId} {
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.userType == 'trainer' && isCreatingOwnDoc('trainerId');
+      allow update, delete: if isSignedIn() && resource.data.trainerId == request.auth.uid;
+    }
+
+    // -------------------------------------------------------------------------
+    // Course Enrollment Rules
+    // -------------------------------------------------------------------------
+
+    match /courseEnrollments/{courseEnrollmentId} {
+      allow get: if isSignedIn() && (isCourseLearner(resource.data) || isCourseTrainer(resource.data) || isAdmin());
+      allow list: if isSignedIn() && (request.query.get('learnerId') == request.auth.uid || request.query.get('trainerId') == request.auth.uid);
+      allow create: if isSignedIn() && isCourseLearner(request.resource.data);
+      allow update: if isSignedIn() && isCourseTrainer(resource.data);
+      allow delete: if isSignedIn() && isCourseLearner(resource.data);
+    }
   }
 }
+
+    
