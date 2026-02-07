@@ -1,6 +1,6 @@
 /**
  * @file firestore.rules
- * @description Security rules for the CareerConnect Hub Firestore database.
+ * @description Security rules for the WorkForce X Firestore database.
  *
  * ## Core Philosophy
  * This ruleset enforces a strict user-ownership model, with an admin override for management. 
