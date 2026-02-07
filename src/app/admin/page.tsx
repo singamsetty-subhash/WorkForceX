@@ -23,17 +23,19 @@ import {
   useUser,
 } from '@/firebase';
 import { collection, doc, query, orderBy } from 'firebase/firestore';
-import { BookOpen, Briefcase, FileText, Users, Clock } from 'lucide-react';
+import { BookOpen, Briefcase, FileText, Users, Clock, Search } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { formatDistanceToNow } from 'date-fns';
+import { Input } from '@/components/ui/input';
 
 export default function AdminPage() {
   const firestore = useFirestore();
   const { user, isUserLoading } = useUser();
   const router = useRouter();
+  const [searchQuery, setSearchQuery] = useState('');
 
   const userProfileRef = useMemoFirebase(
     () => (user ? doc(firestore, 'users', user.uid) : null),
@@ -50,6 +52,13 @@ export default function AdminPage() {
     [firestore, userProfile]
   );
   const { data: users, isLoading: usersLoading } = useCollection(usersRef);
+  
+  const filteredUsers = (users || []).filter((u: any) => {
+    const fullName = `${u.firstName || ''} ${u.lastName || ''}`.toLowerCase();
+    const email = u.email.toLowerCase();
+    const search = searchQuery.toLowerCase();
+    return fullName.includes(search) || email.includes(search);
+  });
 
   const applicationsRef = useMemoFirebase(
     () =>
@@ -149,6 +158,15 @@ export default function AdminPage() {
             <CardTitle>All Users</CardTitle>
           </CardHeader>
           <CardContent>
+            <div className="relative mb-4">
+              <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                placeholder="Search users by name or email..."
+                className="w-full pl-10"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+            </div>
             <Table>
               <TableHeader>
                 <TableRow>
@@ -165,8 +183,8 @@ export default function AdminPage() {
                       Loading users...
                     </TableCell>
                   </TableRow>
-                ) : users && users.length > 0 ? (
-                  users.map((user: any) => (
+                ) : filteredUsers && filteredUsers.length > 0 ? (
+                  filteredUsers.map((user: any) => (
                     <TableRow key={user.id}>
                       <TableCell className="font-medium">
                         {user.firstName || 'N/A'} {user.lastName}
@@ -185,7 +203,7 @@ export default function AdminPage() {
                 ) : (
                   <TableRow>
                     <TableCell colSpan={4} className="h-24 text-center">
-                      No users found.
+                      {searchQuery ? `No users found for "${searchQuery}".` : "No users found."}
                     </TableCell>
                   </TableRow>
                 )}

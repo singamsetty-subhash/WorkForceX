@@ -30,8 +30,9 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { doc } from 'firebase/firestore';
-import { PlusCircle } from 'lucide-react';
+import { PlusCircle, Search } from 'lucide-react';
 import { CreateJobPostingForm } from '@/components/create-job-posting-form';
+import { Input } from '@/components/ui/input';
 
 // Find images for mock jobs
 const mockJobs = [
@@ -171,6 +172,7 @@ export default function JobsPage() {
   const { user } = useUser();
   const firestore = useFirestore();
   const [isPostJobOpen, setPostJobOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
 
   const userProfileRef = useMemoFirebase(
     () => (user ? doc(firestore, 'users', user.uid) : null),
@@ -193,6 +195,16 @@ export default function JobsPage() {
     useCollection(jobsQuery);
 
   const isLoading = isProfileLoading || areJobsLoading;
+  
+  const filteredJobs = (jobsFromDb || []).filter(job =>
+    job.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    job.description.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+  
+  const filteredMockJobs = mockJobs.filter(job =>
+    job.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    job.description.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   const renderJobCards = () => {
     // Employer View
@@ -218,9 +230,16 @@ export default function JobsPage() {
           </div>
         );
       }
+      if (filteredJobs.length === 0) {
+        return (
+          <p className="col-span-full text-center text-muted-foreground">
+            No jobs found for "{searchQuery}".
+          </p>
+        );
+      }
       return (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {jobsFromDb.map((job: any) => (
+          {filteredJobs.map((job: any) => (
             <JobCard
               key={job.id}
               job={job}
@@ -233,10 +252,16 @@ export default function JobsPage() {
     }
 
     // Job Seeker & other roles view
-    // Since we don't have a public job collection, we show mock data.
+    if (filteredMockJobs.length === 0) {
+      return (
+        <p className="col-span-full text-center text-muted-foreground">
+          No jobs found for "{searchQuery}".
+        </p>
+      );
+    }
     return (
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {mockJobs.map((job) => (
+        {filteredMockJobs.map((job) => (
           <JobCard key={job.id} job={job} userType={userType} image={job.image} />
         ))}
       </div>
@@ -272,6 +297,16 @@ export default function JobsPage() {
             </DialogContent>
           </Dialog>
         )}
+      </div>
+
+      <div className="relative">
+        <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
+        <Input
+            placeholder="Search jobs by title or description..."
+            className="w-full pl-10"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+        />
       </div>
 
       {isLoading && userType !== 'employer' ? (
