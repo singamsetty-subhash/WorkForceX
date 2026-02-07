@@ -43,6 +43,7 @@ const skillGapAnalysisPrompt = ai.definePrompt({
   name: 'skillGapAnalysisPrompt',
   input: {schema: SkillGapAnalysisInputSchema},
   output: {schema: SkillGapAnalysisOutputSchema},
+  model: 'googleai/gemini-pro',
   prompt: `You are an AI career coach. A job seeker will provide you with a job description and a list of their skills.
 
   You will analyze the job description and compare it against the user's skills to identify any skill gaps.

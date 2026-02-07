@@ -36,6 +36,7 @@ const courseAnalysisPrompt = ai.definePrompt({
   name: 'courseAnalysisPrompt',
   input: {schema: CourseAnalysisInputSchema},
   output: {schema: CourseAnalysisOutputSchema},
+  model: 'googleai/gemini-pro',
   prompt: `You are a sophisticated AI career advisor, powered by Deep Seek AI, designed for comprehensive course analysis.
   A new user has just signed up on the CareerConnect Hub platform. Your task is to recommend a set of initial training courses based on their role to help them get started.
 
