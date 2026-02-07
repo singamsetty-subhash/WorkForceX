@@ -6,10 +6,13 @@ import {
   Lightbulb,
   CheckCircle,
   Sparkles,
+  Users,
+  BookOpen,
 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
+import { doc } from 'firebase/firestore';
 
 import {
   analyzeCoursesForNewUser,
@@ -27,43 +30,42 @@ import {
 import { Progress } from '@/components/ui/progress';
 import { Textarea } from '@/components/ui/textarea';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { useUser } from '@/firebase';
+import {
+  useUser,
+  useFirestore,
+  useDoc,
+  useMemoFirebase,
+} from '@/firebase';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const welcomeImage = PlaceHolderImages.find(
   (img) => img.id === 'dashboard-welcome'
 );
 
-const summaryCards = [
-  {
-    title: 'Recommended Jobs',
-    value: '5 new jobs',
-    icon: Briefcase,
-    href: '/dashboard/jobs',
-  },
-  {
-    title: 'Suggested Courses',
-    value: '3 new courses',
-    icon: Lightbulb,
-    href: '/dashboard/training',
-  },
-];
-
 export default function DashboardPage() {
   const { user } = useUser();
+  const firestore = useFirestore();
   const [analysis, setAnalysis] = useState<CourseAnalysisOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [query, setQuery] = useState('');
   const [queryResponse, setQueryResponse] = useState<string | null>(null);
   const [isQueryLoading, setIsQueryLoading] = useState(false);
 
+  const userProfileRef = useMemoFirebase(
+    () => (user ? doc(firestore, 'users', user.uid) : null),
+    [firestore, user]
+  );
+  const { data: userProfile, isLoading: isProfileLoading } =
+    useDoc(userProfileRef);
+  const userType = userProfile?.userType;
+
   const handleCourseAnalysis = async () => {
+    if (!userProfile) return;
     setIsLoading(true);
     setAnalysis(null);
     try {
-      // Assuming a default role for demonstration.
-      // In a real app, this would come from the user's profile.
       const result = await analyzeCoursesForNewUser({
-        userRole: 'Skill Learner',
+        userRole: userProfile.userType,
       });
       setAnalysis(result);
     } catch (error) {
@@ -89,12 +91,119 @@ export default function DashboardPage() {
     }
   };
 
+  const getSummaryCards = () => {
+    if (!userType) return [];
+    switch (userType) {
+      case 'job_seeker':
+        return [
+          {
+            title: 'Recommended Jobs',
+            value: '5 new jobs',
+            icon: Briefcase,
+            href: '/dashboard/jobs',
+          },
+          {
+            title: 'Suggested Courses',
+            value: '3 new courses',
+            icon: Lightbulb,
+            href: '/dashboard/training',
+          },
+        ];
+      case 'employer':
+        return [
+          {
+            title: 'Active Postings',
+            value: '2 jobs',
+            icon: Briefcase,
+            href: '/dashboard/jobs',
+          },
+          {
+            title: 'Applicants',
+            value: '12 new',
+            icon: Users,
+            href: '/dashboard/jobs',
+          },
+        ];
+      case 'learner':
+        return [
+          {
+            title: 'Enrolled Courses',
+            value: '4 courses',
+            icon: BookOpen,
+            href: '/dashboard/training',
+          },
+          {
+            title: 'Completed',
+            value: '1 course',
+            icon: CheckCircle,
+            href: '/dashboard/training',
+          },
+        ];
+      case 'trainer':
+        return [
+          {
+            title: 'Active Courses',
+            value: '3 courses',
+            icon: BookOpen,
+            href: '/dashboard/training',
+          },
+          {
+            title: 'Students',
+            value: '52 enrolled',
+            icon: Users,
+            href: '/dashboard/training',
+          },
+        ];
+      case 'admin':
+        return [
+          {
+            title: 'Total Users',
+            value: '...',
+            icon: Users,
+            href: '/admin',
+          },
+          {
+            title: 'Total Jobs',
+            value: '...',
+            icon: Briefcase,
+            href: '/admin',
+          },
+        ];
+      default:
+        return [];
+    }
+  };
+  const summaryCards = getSummaryCards();
+
+  if (isProfileLoading) {
+    return (
+      <div className="space-y-6">
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div>
+            <Skeleton className="h-9 w-64" />
+            <Skeleton className="mt-2 h-5 w-80" />
+          </div>
+        </div>
+        <Skeleton className="h-64 w-full" />
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <Skeleton className="h-32 w-full" />
+          <Skeleton className="h-32 w-full" />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
           <h1 className="font-headline text-3xl font-bold tracking-tight">
-            Welcome back, {user?.displayName || user?.email || 'User'}!
+            Welcome back,{' '}
+            {userProfile?.firstName ||
+              user?.displayName ||
+              user?.email ||
+              'User'}
+            !
           </h1>
           <p className="text-muted-foreground">
             Here's a snapshot of your professional world.
@@ -175,34 +284,76 @@ export default function DashboardPage() {
           <CardTitle className="font-headline text-xl">Next Steps</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="flex items-center gap-4 rounded-md border p-4">
-            <CheckCircle className="h-6 w-6 text-green-500" />
-            <div>
-              <h4 className="font-medium">Run Your First Skill Gap Analysis</h4>
-              <p className="text-sm text-muted-foreground">
-                See which skills you need for your dream job.
-              </p>
+          {userType === 'job_seeker' && (
+            <div className="flex items-center gap-4 rounded-md border p-4">
+              <CheckCircle className="h-6 w-6 text-green-500" />
+              <div>
+                <h4 className="font-medium">
+                  Run Your First Skill Gap Analysis
+                </h4>
+                <p className="text-sm text-muted-foreground">
+                  See which skills you need for your dream job.
+                </p>
+              </div>
+              <Button asChild className="ml-auto">
+                <Link href="/dashboard/analysis">Analyze Now</Link>
+              </Button>
             </div>
-            <Button asChild className="ml-auto">
-              <Link href="/dashboard/analysis">Analyze Now</Link>
-            </Button>
-          </div>
-          <div className="flex items-center gap-4 rounded-md border p-4">
-            <Sparkles className="h-6 w-6 text-primary" />
-            <div>
-              <h4 className="font-medium">Get AI Course Recommendations</h4>
-              <p className="text-sm text-muted-foreground">
-                Let our AI suggest courses based on your role.
-              </p>
+          )}
+          {(userType === 'job_seeker' || userType === 'learner') && (
+            <div className="flex items-center gap-4 rounded-md border p-4">
+              <Sparkles className="h-6 w-6 text-primary" />
+              <div>
+                <h4 className="font-medium">Get AI Course Recommendations</h4>
+                <p className="text-sm text-muted-foreground">
+                  Let our AI suggest courses based on your role.
+                </p>
+              </div>
+              <Button
+                onClick={handleCourseAnalysis}
+                disabled={isLoading}
+                className="ml-auto"
+              >
+                {isLoading ? 'Analyzing...' : 'Get Suggestions'}
+              </Button>
             </div>
-            <Button
-              onClick={handleCourseAnalysis}
-              disabled={isLoading}
-              className="ml-auto"
-            >
-              {isLoading ? 'Analyzing...' : 'Get Suggestions'}
-            </Button>
-          </div>
+          )}
+          {userType === 'employer' && (
+            <div className="flex items-center gap-4 rounded-md border p-4">
+              <Briefcase className="h-6 w-6 text-primary" />
+              <div>
+                <h4 className="font-medium">Post a New Job</h4>
+                <p className="text-sm text-muted-foreground">
+                  Find the perfect candidate for your team.
+                </p>
+              </div>
+              <Button asChild className="ml-auto">
+                <Link href="/dashboard/jobs">Post Job</Link>
+              </Button>
+            </div>
+          )}
+          {userType === 'trainer' && (
+            <div className="flex items-center gap-4 rounded-md border p-4">
+              <BookOpen className="h-6 w-6 text-primary" />
+              <div>
+                <h4 className="font-medium">Create a New Course</h4>
+                <p className="text-sm text-muted-foreground">
+                  Share your knowledge with learners.
+                </p>
+              </div>
+              <Button asChild className="ml-auto">
+                <Link href="/dashboard/training">Create Course</Link>
+              </Button>
+            </div>
+          )}
+          {userType !== 'job_seeker' &&
+            userType !== 'learner' &&
+            userType !== 'employer' &&
+            userType !== 'trainer' && (
+              <p className="text-muted-foreground">
+                Your dashboard is being set up. More features coming soon!
+              </p>
+            )}
         </CardContent>
       </Card>
 
@@ -223,7 +374,7 @@ export default function DashboardPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="font-headline text-xl flex items-center gap-2">
+          <CardTitle className="font-headline flex items-center gap-2 text-xl">
             <Sparkles className="h-5 w-5 text-primary" />
             Ask Deep Seek AI
           </CardTitle>
@@ -256,5 +407,3 @@ export default function DashboardPage() {
     </div>
   );
 }
-
-    

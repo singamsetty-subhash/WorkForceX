@@ -7,12 +7,12 @@ import {
   Sparkles,
   User,
   Shield,
-  Settings,
   LogOut,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { signOut } from 'firebase/auth';
+import { doc } from 'firebase/firestore';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
@@ -26,46 +26,26 @@ import {
   SidebarGroupLabel,
 } from '@/components/ui/sidebar';
 import Logo from './logo';
-import { useAuth, useUser } from '@/firebase';
-
-const menuItems = [
-  {
-    href: '/dashboard',
-    label: 'Dashboard',
-    icon: LayoutGrid,
-  },
-  {
-    href: '/dashboard/jobs',
-    label: 'Jobs',
-    icon: Briefcase,
-  },
-  {
-    href: '/dashboard/training',
-    label: 'Training',
-    icon: BookOpen,
-  },
-  {
-    href: '/dashboard/analysis',
-    label: 'Skill Analysis',
-    icon: Sparkles,
-  },
-  {
-    href: '/dashboard/profile',
-    label: 'Profile',
-    icon: User,
-  },
-];
-
-const adminMenuItem = {
-  href: '/admin',
-  label: 'Admin',
-  icon: Shield,
-};
+import {
+  useAuth,
+  useUser,
+  useFirestore,
+  useDoc,
+  useMemoFirebase,
+} from '@/firebase';
 
 export default function AppSidebar() {
   const pathname = usePathname();
   const auth = useAuth();
   const { user } = useUser();
+  const firestore = useFirestore();
+
+  const userProfileRef = useMemoFirebase(
+    () => (user ? doc(firestore, 'users', user.uid) : null),
+    [firestore, user]
+  );
+  const { data: userProfile } = useDoc(userProfileRef);
+  const userType = userProfile?.userType;
 
   const handleLogout = () => {
     signOut(auth);
@@ -83,36 +63,95 @@ export default function AppSidebar() {
       </SidebarHeader>
       <SidebarContent>
         <SidebarMenu>
-          {menuItems.map((item) => (
-            <SidebarMenuItem key={item.href}>
-              <Link href={item.href}>
-                <SidebarMenuButton
-                  isActive={pathname === item.href}
-                  tooltip={item.label}
-                >
-                  <item.icon />
-                  <span>{item.label}</span>
-                </SidebarMenuButton>
-              </Link>
-            </SidebarMenuItem>
-          ))}
-        </SidebarMenu>
-        <SidebarGroup>
-          <SidebarGroupLabel>Admin</SidebarGroupLabel>
-          <SidebarMenu>
+          <SidebarMenuItem>
+            <Link href="/dashboard">
+              <SidebarMenuButton
+                isActive={pathname === '/dashboard'}
+                tooltip="Dashboard"
+              >
+                <LayoutGrid />
+                <span>Dashboard</span>
+              </SidebarMenuButton>
+            </Link>
+          </SidebarMenuItem>
+
+          {(userType === 'job_seeker' ||
+            userType === 'employer' ||
+            userType === 'admin') && (
             <SidebarMenuItem>
-              <Link href={adminMenuItem.href}>
+              <Link href="/dashboard/jobs">
                 <SidebarMenuButton
-                  isActive={pathname === adminMenuItem.href}
-                  tooltip={adminMenuItem.label}
+                  isActive={pathname.startsWith('/dashboard/jobs')}
+                  tooltip="Jobs"
                 >
-                  <adminMenuItem.icon />
-                  <span>{adminMenuItem.label}</span>
+                  <Briefcase />
+                  <span>Jobs</span>
                 </SidebarMenuButton>
               </Link>
             </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarGroup>
+          )}
+
+          {(userType === 'job_seeker' ||
+            userType === 'learner' ||
+            userType === 'trainer' ||
+            userType === 'admin') && (
+            <SidebarMenuItem>
+              <Link href="/dashboard/training">
+                <SidebarMenuButton
+                  isActive={pathname.startsWith('/dashboard/training')}
+                  tooltip="Training"
+                >
+                  <BookOpen />
+                  <span>Training</span>
+                </SidebarMenuButton>
+              </Link>
+            </SidebarMenuItem>
+          )}
+
+          {(userType === 'job_seeker' || userType === 'admin') && (
+            <SidebarMenuItem>
+              <Link href="/dashboard/analysis">
+                <SidebarMenuButton
+                  isActive={pathname.startsWith('/dashboard/analysis')}
+                  tooltip="Skill Analysis"
+                >
+                  <Sparkles />
+                  <span>Skill Analysis</span>
+                </SidebarMenuButton>
+              </Link>
+            </SidebarMenuItem>
+          )}
+
+          <SidebarMenuItem>
+            <Link href="/dashboard/profile">
+              <SidebarMenuButton
+                isActive={pathname.startsWith('/dashboard/profile')}
+                tooltip="Profile"
+              >
+                <User />
+                <span>Profile</span>
+              </SidebarMenuButton>
+            </Link>
+          </SidebarMenuItem>
+        </SidebarMenu>
+        {userType === 'admin' && (
+          <SidebarGroup>
+            <SidebarGroupLabel>Admin</SidebarGroupLabel>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <Link href="/admin">
+                  <SidebarMenuButton
+                    isActive={pathname.startsWith('/admin')}
+                    tooltip="Admin"
+                  >
+                    <Shield />
+                    <span>Admin</span>
+                  </SidebarMenuButton>
+                </Link>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroup>
+        )}
       </SidebarContent>
       <SidebarFooter>
         <div className="flex items-center gap-3 rounded-md p-2 hover:bg-sidebar-accent">
@@ -121,12 +160,18 @@ export default function AppSidebar() {
               src={user?.photoURL || `https://i.pravatar.cc/40?u=${user?.uid}`}
             />
             <AvatarFallback>
-              {user?.email?.charAt(0).toUpperCase() || 'U'}
+              {userProfile?.firstName?.charAt(0) ||
+                user?.email?.charAt(0).toUpperCase() ||
+                'U'}
             </AvatarFallback>
           </Avatar>
           <div className="flex flex-1 flex-col overflow-hidden text-sm">
             <span className="truncate font-medium">
-              {user?.displayName || 'User Name'}
+              {userProfile?.firstName
+                ? `${userProfile.firstName} ${
+                    userProfile.lastName || ''
+                  }`.trim()
+                : user?.displayName || 'User Name'}
             </span>
             <span className="truncate text-xs text-sidebar-foreground/70">
               {user?.email || 'user@email.com'}
@@ -145,5 +190,3 @@ export default function AppSidebar() {
     </>
   );
 }
-
-    
