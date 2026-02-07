@@ -68,7 +68,7 @@ export default function AppSidebar() {
       <SidebarHeader>
         <Link href="/dashboard" className="flex items-center gap-2">
           <Logo className="size-6 text-primary" />
-          <span className="font-headline text-lg font-semibold text-primary">
+          <span className="font-headline text-lg font-semibold text-primary group-data-[collapsible=icon]:hidden">
             CareerConnect
           </span>
         </Link>
@@ -110,7 +110,7 @@ export default function AppSidebar() {
         <div className="flex items-center gap-3 rounded-md p-2 hover:bg-sidebar-accent">
           <Avatar className="size-8">
             <AvatarImage src="https://picsum.photos/seed/avatar/40/40" />
-            <AvatarFallback>U</AvatarFallback>
+            <AvatarFallback>N</AvatarFallback>
           </Avatar>
           <div className="flex flex-1 flex-col overflow-hidden text-sm">
             <span className="truncate font-medium">User Name</span>

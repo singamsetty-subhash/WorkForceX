@@ -45,75 +45,74 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle className="font-headline text-xl">
-              Get Started
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="grid gap-4 sm:grid-cols-2">
-            <div className="flex flex-col justify-between rounded-lg border bg-card p-6">
-              <div>
-                <h3 className="text-lg font-semibold">Complete Your Profile</h3>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  A complete profile attracts more opportunities.
+      <Card>
+        <CardHeader>
+          <CardTitle className="font-headline text-xl">
+            Get Started
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="grid gap-4 sm:grid-cols-2">
+          <div className="flex flex-col justify-between rounded-lg border bg-card p-6">
+            <div>
+              <h3 className="text-lg font-semibold">Complete Your Profile</h3>
+              <p className="mt-1 text-sm text-muted-foreground">
+                A complete profile attracts more opportunities.
+              </p>
+            </div>
+            <div className="mt-4">
+              <Progress value={75} className="h-2" />
+              <p className="mt-2 text-sm font-medium">75% Complete</p>
+              <Button asChild variant="outline" size="sm" className="mt-3">
+                <Link href="/dashboard/profile">
+                  Continue <ArrowRight className="ml-2 h-4 w-4" />
+                </Link>
+              </Button>
+            </div>
+          </div>
+          {welcomeImage && (
+            <div className="relative hidden h-full min-h-[200px] w-full overflow-hidden rounded-lg sm:block">
+              <Image
+                src={welcomeImage.imageUrl}
+                alt={welcomeImage.description}
+                data-ai-hint={welcomeImage.imageHint}
+                fill
+                className="object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+              <div className="absolute bottom-0 p-4">
+                <h3 className="font-headline text-lg font-semibold text-primary-foreground">
+                  Explore Opportunities
+                </h3>
+                <p className="mt-1 text-sm text-primary-foreground/80">
+                  Your next career move is just a click away.
                 </p>
               </div>
-              <div className="mt-4">
-                <Progress value={75} className="h-2" />
-                <p className="mt-2 text-sm font-medium">75% Complete</p>
-                <Button asChild variant="outline" size="sm" className="mt-3">
-                  <Link href="/dashboard/profile">
-                    Continue <ArrowRight className="ml-2 h-4 w-4" />
-                  </Link>
-                </Button>
-              </div>
             </div>
-            {welcomeImage && (
-              <div className="relative hidden h-full min-h-[200px] w-full overflow-hidden rounded-lg sm:block">
-                <Image
-                  src={welcomeImage.imageUrl}
-                  alt={welcomeImage.description}
-                  data-ai-hint={welcomeImage.imageHint}
-                  fill
-                  className="object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                <div className="absolute bottom-0 p-4">
-                  <h3 className="font-headline text-lg font-semibold text-primary-foreground">
-                    Explore Opportunities
-                  </h3>
-                  <p className="mt-1 text-sm text-primary-foreground/80">
-                    Your next career move is just a click away.
-                  </p>
-                </div>
-              </div>
-            )}
-          </CardContent>
-        </Card>
+          )}
+        </CardContent>
+      </Card>
 
-        <div className="space-y-6">
-          {summaryCards.map((item) => (
-            <Card key={item.title}>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">
-                  {item.title}
-                </CardTitle>
-                <item.icon className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{item.value}</div>
-                <Button asChild variant="link" className="-ml-4">
-                  <Link href={item.href}>
-                    View all <ArrowRight className="ml-2 h-4 w-4" />
-                  </Link>
-                </Button>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        {summaryCards.map((item) => (
+          <Card key={item.title}>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">
+                {item.title}
+              </CardTitle>
+              <item.icon className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{item.value}</div>
+              <Button asChild variant="link" className="-ml-4">
+                <Link href={item.href}>
+                  View all <ArrowRight className="ml-2 h-4 w-4" />
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
+        ))}
       </div>
+
 
       <Card>
         <CardHeader>
