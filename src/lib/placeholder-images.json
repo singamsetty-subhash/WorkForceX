@@ -71,6 +71,42 @@
       "description": "A digital lock icon on a screen, representing cybersecurity.",
       "imageUrl": "https://images.unsplash.com/photo-1544225338-3ead41b3a5a1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxjeWJlcnNlY3VyaXR5fGVufDB8fHx8MTc3MDQ2MTQ1N3ww&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "cybersecurity"
+    },
+    {
+      "id": "job-full-stack",
+      "description": "A split-screen view of code and a rendered website.",
+      "imageUrl": "https://images.unsplash.com/photo-1517694712202-1428bc3835b6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxmdWxsJTIwc3RhY2slMjBkZXZlbG9wbWVudHxlbnwwfHx8fDE3NzEyNTA1ODR8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "full-stack development"
+    },
+    {
+      "id": "job-data-scientist",
+      "description": "A screen showing complex data analysis charts.",
+      "imageUrl": "https://images.unsplash.com/photo-1620712943543-959696a673b2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxkYXRhJTIwc2NpZW5jZSUyMGRhc2hib2FyZHxlbnwwfHx8fDE3NzEyNTA2MTJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "data science"
+    },
+    {
+      "id": "job-ui-ux",
+      "description": "A designer's desk with UI sketches and a tablet.",
+      "imageUrl": "https://images.unsplash.com/photo-1581291518857-4e27b48ff24e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHx1aSUyMG1vY2t1cHxlbnwwfHx8fDE3NzEyNTA2NDB8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "ui design"
+    },
+    {
+      "id": "job-java-dev",
+      "description": "A laptop screen displaying Java code.",
+      "imageUrl": "https://images.unsplash.com/photo-1628292318041-3d56a73c383f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxqYXZhJTIwY29kZXxlbnwwfHx8fDE3NzEyNTA2Njd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "java code"
+    },
+    {
+      "id": "job-cloud-eng",
+      "description": "A network diagram floating over a server room background.",
+      "imageUrl": "https://images.unsplash.com/photo-1580894742597-87bc8789db3d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxjbG91ZCUyMGVuZ2luZWVyaW5nfGVufDB8fHx8MTc3MTI1MDY5Nnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "cloud engineering"
+    },
+    {
+      "id": "job-cybersecurity",
+      "description": "A person working on multiple monitors with security data.",
+      "imageUrl": "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxjeWJlcnNlY3VyaXR5JTIwYW5hbHlzdHxlbnwwfHx8fDE3NzEyNTA3MjR8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "cybersecurity analyst"
     }
   ]
 }
