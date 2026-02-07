@@ -15,9 +15,17 @@ import {
   analyzeCoursesForNewUser,
   type CourseAnalysisOutput,
 } from '@/ai/ai-course-analysis';
+import { handleUserQuery } from '@/ai/ai-query-handler';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
+import { Textarea } from '@/components/ui/textarea';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 const welcomeImage = PlaceHolderImages.find(
@@ -42,6 +50,9 @@ const summaryCards = [
 export default function DashboardPage() {
   const [analysis, setAnalysis] = useState<CourseAnalysisOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [query, setQuery] = useState('');
+  const [queryResponse, setQueryResponse] = useState<string | null>(null);
+  const [isQueryLoading, setIsQueryLoading] = useState(false);
 
   const handleCourseAnalysis = async () => {
     setIsLoading(true);
@@ -58,6 +69,21 @@ export default function DashboardPage() {
       // You could show an error toast here
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleQuerySubmit = async () => {
+    if (!query) return;
+    setIsQueryLoading(true);
+    setQueryResponse(null);
+    try {
+      const result = await handleUserQuery({ query });
+      setQueryResponse(result.response);
+    } catch (error) {
+      console.error('Error handling user query:', error);
+      setQueryResponse('Sorry, I encountered an error. Please try again.');
+    } finally {
+      setIsQueryLoading(false);
     }
   };
 
@@ -142,7 +168,6 @@ export default function DashboardPage() {
         ))}
       </div>
 
-
       <Card>
         <CardHeader>
           <CardTitle className="font-headline text-xl">Next Steps</CardTitle>
@@ -193,6 +218,39 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
       )}
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="font-headline text-xl flex items-center gap-2">
+            <Sparkles className="h-5 w-5 text-primary" />
+            Ask Deep Seek AI
+          </CardTitle>
+          <CardDescription>
+            Have a question? Get instant answers from our AI assistant.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            <Textarea
+              placeholder="Type your question here..."
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              disabled={isQueryLoading}
+            />
+            <Button
+              onClick={handleQuerySubmit}
+              disabled={isQueryLoading || !query}
+            >
+              {isQueryLoading ? 'Thinking...' : 'Ask AI'}
+            </Button>
+          </div>
+          {queryResponse && (
+            <div className="mt-4 whitespace-pre-wrap rounded-md bg-muted p-4 font-body text-sm text-muted-foreground">
+              {queryResponse}
+            </div>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }
