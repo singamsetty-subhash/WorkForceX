@@ -12,6 +12,7 @@
  */
 
 import {ai} from '@/ai/genkit';
+import {googleAI} from '@genkit-ai/google-genai';
 import {z} from 'genkit';
 
 const CourseAnalysisInputSchema = z.object({
@@ -24,11 +25,15 @@ export type CourseAnalysisInput = z.infer<typeof CourseAnalysisInputSchema>;
 const CourseAnalysisOutputSchema = z.object({
   recommendedCourses: z
     .string()
-    .describe('A markdown-formatted string of recommended courses with brief explanations.'),
+    .describe(
+      'A markdown-formatted string of recommended courses with brief explanations.'
+    ),
 });
 export type CourseAnalysisOutput = z.infer<typeof CourseAnalysisOutputSchema>;
 
-export async function analyzeCoursesForNewUser(input: CourseAnalysisInput): Promise<CourseAnalysisOutput> {
+export async function analyzeCoursesForNewUser(
+  input: CourseAnalysisInput
+): Promise<CourseAnalysisOutput> {
   return courseAnalysisFlow(input);
 }
 
@@ -36,7 +41,7 @@ const courseAnalysisPrompt = ai.definePrompt({
   name: 'courseAnalysisPrompt',
   input: {schema: CourseAnalysisInputSchema},
   output: {schema: CourseAnalysisOutputSchema},
-  model: 'googleai/gemini-pro',
+  model: googleAI.model('gemini-pro'),
   prompt: `You are an AI career advisor. A new user has just signed up on the CareerConnect Hub platform. Your task is to recommend a set of initial training courses based on their role to help them get started.
 
   Provide detailed and actionable recommendations. Format the output as a markdown list. For each recommended course, provide a short description and explain why it is relevant for their role.

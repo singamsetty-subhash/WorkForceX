@@ -11,6 +11,7 @@
  */
 
 import {ai} from '@/ai/genkit';
+import {googleAI} from '@genkit-ai/google-genai';
 import {z} from 'genkit';
 
 const UserQueryInputSchema = z.object({
@@ -19,13 +20,13 @@ const UserQueryInputSchema = z.object({
 export type UserQueryInput = z.infer<typeof UserQueryInputSchema>;
 
 const UserQueryOutputSchema = z.object({
-  response: z
-    .string()
-    .describe("The AI's response to the query."),
+  response: z.string().describe("The AI's response to the query."),
 });
 export type UserQueryOutput = z.infer<typeof UserQueryOutputSchema>;
 
-export async function handleUserQuery(input: UserQueryInput): Promise<UserQueryOutput> {
+export async function handleUserQuery(
+  input: UserQueryInput
+): Promise<UserQueryOutput> {
   return userQueryFlow(input);
 }
 
@@ -33,7 +34,7 @@ const userQueryPrompt = ai.definePrompt({
   name: 'userQueryPrompt',
   input: {schema: UserQueryInputSchema},
   output: {schema: UserQueryOutputSchema},
-  model: 'googleai/gemini-pro',
+  model: googleAI.model('gemini-pro'),
   prompt: `You are an AI assistant. A user has a query. Provide a clear, well-structured, and accurate response.
 
   User Query: {{{query}}}
