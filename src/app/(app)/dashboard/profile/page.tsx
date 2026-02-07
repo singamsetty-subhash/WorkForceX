@@ -187,7 +187,7 @@ export default function ProfilePage() {
                 />
 
                 <Button type="submit" disabled={form.formState.isSubmitting}>
-                  {form.formState.isSubmitting ? 'Saving...' : 'Save Changes'}
+                  {form.formState.isSubmitting ? 'Updating...' : 'Update Profile'}
                 </Button>
               </form>
             </Form>
