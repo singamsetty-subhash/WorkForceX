@@ -46,6 +46,10 @@
           "type": "string",
           "description": "User's areas of interests."
         },
+        "resumeUrl": {
+          "type": "string",
+          "description": "URL to the user's resume stored in Cloud Storage."
+        },
         "createdAt": {
           "type": "string",
           "description": "Timestamp indicating when the user profile was created.",

@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
 import Link from 'next/link';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -40,11 +40,18 @@ import {
   setDocumentNonBlocking,
   addDocumentNonBlocking,
   useUser,
+  useFirebaseApp,
 } from '@/firebase';
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
 } from 'firebase/auth';
+import {
+  getStorage,
+  ref as storageRef,
+  uploadBytes,
+  getDownloadURL,
+} from 'firebase/storage';
 import { doc, serverTimestamp, collection } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -64,14 +71,17 @@ const signupSchema = z.object({
   role: z.enum(['employer', 'job_seeker', 'learner', 'trainer', 'admin'], {
     required_error: 'You must select a role.',
   }),
+  resume: z.any().optional(),
 });
 
 export default function LoginPage() {
   const router = useRouter();
   const auth = useAuth();
   const firestore = useFirestore();
+  const app = useFirebaseApp();
   const { toast } = useToast();
   const { user, isUserLoading } = useUser();
+  const [isSigningUp, setIsSigningUp] = useState(false);
 
   useEffect(() => {
     if (!isUserLoading && user) {
@@ -89,6 +99,8 @@ export default function LoginPage() {
     defaultValues: { email: '', password: '', role: undefined },
   });
 
+  const selectedRole = signupForm.watch('role');
+
   function onLoginSubmit(values: z.infer<typeof loginSchema>) {
     signInWithEmailAndPassword(auth, values.email, values.password)
       .then(() => {
@@ -103,51 +115,73 @@ export default function LoginPage() {
       });
   }
 
-  function onSignupSubmit(values: z.infer<typeof signupSchema>) {
-    createUserWithEmailAndPassword(auth, values.email, values.password)
-      .then((userCredential) => {
-        const user = userCredential.user;
-        const userProfile = {
-          id: user.uid,
-          userType: values.role,
-          email: user.email,
-          firstName: '',
-          lastName: '',
-          skills: [],
-          availability: '',
-          interests: '',
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        };
-        const userDocRef = doc(firestore, 'users', user.uid);
-        setDocumentNonBlocking(userDocRef, userProfile, { merge: false });
+  async function onSignupSubmit(values: z.infer<typeof signupSchema>) {
+    setIsSigningUp(true);
+    try {
+      const userCredential = await createUserWithEmailAndPassword(
+        auth,
+        values.email,
+        values.password
+      );
+      const user = userCredential.user;
 
-        const newUserEvent = {
-          userId: user.uid,
-          email: user.email,
-          userType: values.role,
-          createdAt: serverTimestamp(),
-        };
-        const newUserEventsRef = collection(firestore, 'newUserEvents');
-        addDocumentNonBlocking(newUserEventsRef, newUserEvent);
-        
-        router.push('/dashboard');
-      })
-      .catch((error) => {
-        toast({
-          variant: 'destructive',
-          title: 'Sign up failed',
-          description: error.message,
-        });
+      let resumeUrl = '';
+      const resumeFile = values.resume?.[0];
+
+      if (resumeFile && values.role === 'job_seeker') {
+        const storage = getStorage(app);
+        const resumeRef = storageRef(
+          storage,
+          `resumes/${user.uid}/${resumeFile.name}`
+        );
+        await uploadBytes(resumeRef, resumeFile);
+        resumeUrl = await getDownloadURL(resumeRef);
+      }
+
+      const userProfile = {
+        id: user.uid,
+        userType: values.role,
+        email: user.email,
+        firstName: '',
+        lastName: '',
+        skills: [],
+        availability: '',
+        interests: '',
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+        ...(resumeUrl && { resumeUrl }),
+      };
+
+      const userDocRef = doc(firestore, 'users', user.uid);
+      setDocumentNonBlocking(userDocRef, userProfile, { merge: false });
+
+      const newUserEvent = {
+        userId: user.uid,
+        email: user.email,
+        userType: values.role,
+        createdAt: serverTimestamp(),
+      };
+      const newUserEventsRef = collection(firestore, 'newUserEvents');
+      addDocumentNonBlocking(newUserEventsRef, newUserEvent);
+
+      router.push('/dashboard');
+    } catch (error: any) {
+      toast({
+        variant: 'destructive',
+        title: 'Sign up failed',
+        description: error.message,
       });
+    } finally {
+      setIsSigningUp(false);
+    }
   }
 
   if (isUserLoading || user) {
     return (
-      <div className="flex flex-col items-center space-y-4 w-[400px]">
+      <div className="w-[400px] flex flex-col items-center space-y-4">
         <Link href="/" className="flex items-center space-x-2 text-foreground">
           <Logo className="h-6 w-6" />
-          <span className="text-xl font-bold font-headline">
+          <span className="font-headline text-xl font-bold">
             WorkForce X
           </span>
         </Link>
@@ -170,7 +204,7 @@ export default function LoginPage() {
     <div className="flex flex-col items-center space-y-4">
       <Link href="/" className="flex items-center space-x-2 text-foreground">
         <Logo className="h-6 w-6" />
-        <span className="text-xl font-bold font-headline">
+        <span className="font-headline text-xl font-bold">
           WorkForce X
         </span>
       </Link>
@@ -260,6 +294,7 @@ export default function LoginPage() {
                             placeholder="you@example.com"
                             {...field}
                             type="email"
+                            disabled={isSigningUp}
                           />
                         </FormControl>
                         <FormMessage />
@@ -277,6 +312,7 @@ export default function LoginPage() {
                             placeholder="••••••••"
                             {...field}
                             type="password"
+                            disabled={isSigningUp}
                           />
                         </FormControl>
                         <FormMessage />
@@ -292,6 +328,7 @@ export default function LoginPage() {
                         <Select
                           onValueChange={field.onChange}
                           defaultValue={field.value}
+                          disabled={isSigningUp}
                         >
                           <FormControl>
                             <SelectTrigger>
@@ -314,8 +351,37 @@ export default function LoginPage() {
                       </FormItem>
                     )}
                   />
-                  <Button type="submit" className="w-full">
-                    Create Account
+                  {selectedRole === 'job_seeker' && (
+                    <FormField
+                      control={signupForm.control}
+                      name="resume"
+                      render={({ field: { onChange, onBlur, name, ref } }) => (
+                        <FormItem>
+                          <FormLabel>Resume (Optional)</FormLabel>
+                          <FormControl>
+                            <Input
+                              type="file"
+                              accept=".pdf,.doc,.docx"
+                              name={name}
+                              ref={ref}
+                              onBlur={onBlur}
+                              onChange={(e) => {
+                                onChange(e.target.files);
+                              }}
+                              disabled={isSigningUp}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  )}
+                  <Button
+                    type="submit"
+                    className="w-full"
+                    disabled={isSigningUp}
+                  >
+                    {isSigningUp ? 'Creating Account...' : 'Create Account'}
                   </Button>
                 </form>
               </Form>
