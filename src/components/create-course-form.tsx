@@ -19,10 +19,14 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { useUser, useFirestore, addDocumentNonBlocking, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
+
+const courseSectors = ['Technology', 'Data Science', 'Design', 'Marketing', 'Cybersecurity', 'Business'] as const;
 
 const courseSchema = z.object({
   title: z.string().min(1, { message: 'Title is required.' }),
   description: z.string().min(1, { message: 'Description is required.' }),
+  sector: z.enum(courseSectors, { required_error: 'Please select a sector.'}),
   schedule: z.string().min(1, { message: 'Schedule is required.' }),
   price: z.coerce.number().min(0, { message: 'Price must be a positive number.' }),
   content: z.string().min(1, { message: 'Content is required' }),
@@ -47,6 +51,7 @@ export function CreateCourseForm({ onFinished }: CreateCourseFormProps) {
       schedule: '',
       price: 0,
       content: '',
+      sector: undefined,
     },
   });
 
@@ -109,6 +114,28 @@ export function CreateCourseForm({ onFinished }: CreateCourseFormProps) {
         />
         <FormField
           control={form.control}
+          name="sector"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Sector</FormLabel>
+              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <FormControl>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select a course sector" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  {courseSectors.map((sector) => (
+                    <SelectItem key={sector} value={sector}>{sector}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
           name="content"
           render={({ field }) => (
             <FormItem>
@@ -155,5 +182,3 @@ export function CreateCourseForm({ onFinished }: CreateCourseFormProps) {
     </Form>
   );
 }
-
-    

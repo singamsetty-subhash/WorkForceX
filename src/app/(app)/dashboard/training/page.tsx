@@ -28,6 +28,7 @@ import { doc } from 'firebase/firestore';
 import { Badge } from '@/components/ui/badge';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 // Find a generic image for DB courses
 const defaultCourseImage = PlaceHolderImages.find(img => img.id === 'learner-image');
@@ -41,6 +42,7 @@ const mockCourses = [
     schedule: '12 Weeks, Full-time',
     price: 4999,
     trainerId: 'mock-trainer-1',
+    sector: 'Technology',
     image: PlaceHolderImages.find(img => img.id === 'course-full-stack')
   },
   {
@@ -50,6 +52,7 @@ const mockCourses = [
     schedule: '8 Weeks, Part-time',
     price: 799,
     trainerId: 'mock-trainer-2',
+    sector: 'Data Science',
     image: PlaceHolderImages.find(img => img.id === 'course-data-science')
   },
   {
@@ -59,6 +62,7 @@ const mockCourses = [
     schedule: 'Self-paced',
     price: 499,
     trainerId: 'mock-trainer-3',
+    sector: 'Design',
     image: PlaceHolderImages.find(img => img.id === 'course-ui-ux')
   },
   {
@@ -68,6 +72,7 @@ const mockCourses = [
     schedule: '4 Weekends',
     price: 899,
     trainerId: 'mock-trainer-4',
+    sector: 'Technology',
     image: PlaceHolderImages.find(img => img.id === 'course-aws-cloud')
   },
   {
@@ -77,6 +82,7 @@ const mockCourses = [
     schedule: 'Self-paced',
     price: 649,
     trainerId: 'mock-trainer-5',
+    sector: 'Marketing',
     image: PlaceHolderImages.find(img => img.id === 'course-digital-marketing')
   },
   {
@@ -86,15 +92,19 @@ const mockCourses = [
     schedule: '6 Weeks, Evenings',
     price: 599,
     trainerId: 'mock-trainer-6',
+    sector: 'Cybersecurity',
     image: PlaceHolderImages.find(img => img.id === 'course-cybersecurity')
   }
 ];
+
+const courseSectors = ['All', 'Technology', 'Data Science', 'Design', 'Marketing', 'Cybersecurity', 'Business'];
 
 export default function TrainingPage() {
   const { user } = useUser();
   const firestore = useFirestore();
   const [isCreateDialogOpen, setCreateDialogOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedSector, setSelectedSector] = useState('All');
   
   const userProfileRef = useMemoFirebase(
     () => (user ? doc(firestore, 'users', user.uid) : null),
@@ -120,10 +130,12 @@ export default function TrainingPage() {
     }
   }
   
-  const filteredCourses = coursesToDisplay.filter(course => 
-    course.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    course.description.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const filteredCourses = coursesToDisplay.filter(course => {
+    const searchMatch = course.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                        course.description.toLowerCase().includes(searchQuery.toLowerCase());
+    const sectorMatch = selectedSector === 'All' || course.sector === selectedSector;
+    return searchMatch && sectorMatch;
+  });
 
 
   return (
@@ -155,14 +167,26 @@ export default function TrainingPage() {
         )}
       </div>
 
-      <div className="relative">
-        <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
-        <Input
-            placeholder="Search for courses by title or description..."
-            className="w-full pl-10"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-        />
+      <div className="flex flex-col gap-4 sm:flex-row">
+        <div className="relative flex-grow">
+          <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
+          <Input
+              placeholder="Search for courses by title or description..."
+              className="w-full pl-10"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+          />
+        </div>
+        <Select value={selectedSector} onValueChange={setSelectedSector}>
+            <SelectTrigger className="w-full sm:w-[200px]">
+                <SelectValue placeholder="Filter by sector" />
+            </SelectTrigger>
+            <SelectContent>
+                {courseSectors.map(sector => (
+                    <SelectItem key={sector} value={sector}>{sector}</SelectItem>
+                ))}
+            </SelectContent>
+        </Select>
       </div>
 
       {isLoading ? (
@@ -194,10 +218,13 @@ export default function TrainingPage() {
                         <Image src={course.image.imageUrl} alt={course.title} fill className="object-cover" data-ai-hint={course.image.imageHint} />
                     </div>}
                   <CardTitle>{course.title}</CardTitle>
-                  <CardDescription>{course.schedule}</CardDescription>
+                  <CardDescription>
+                    <Badge variant="outline">{course.sector}</Badge>
+                  </CardDescription>
                 </CardHeader>
-                <CardContent className="flex-grow">
+                <CardContent className="flex-grow space-y-2">
                   <p className="text-sm text-muted-foreground line-clamp-3">{course.description}</p>
+                  <p className="text-sm font-medium">{course.schedule}</p>
                 </CardContent>
                 <CardFooter className="flex items-center justify-between">
                   <Badge variant="secondary" className="text-lg font-bold">
@@ -210,8 +237,8 @@ export default function TrainingPage() {
             ))
           ) : (
             <p className="col-span-full text-center text-muted-foreground">
-              {searchQuery 
-                ? `No courses found for "${searchQuery}".` 
+              {searchQuery || selectedSector !== 'All'
+                ? `No courses found for your criteria.` 
                 : `No courses available yet. ${userType === 'trainer' ? "Why don't you create one?" : ''}`
               }
             </p>
