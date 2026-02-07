@@ -52,7 +52,7 @@ const signupSchema = z.object({
   password: z
     .string()
     .min(6, { message: 'Password must be at least 6 characters.' }),
-  role: z.enum(['employer', 'job_seeker', 'learner', 'trainer'], {
+  role: z.enum(['employer', 'job_seeker', 'learner', 'trainer', 'admin'], {
     required_error: 'You must select a role.',
   }),
 });
@@ -247,6 +247,7 @@ export default function LoginPage() {
                               Skill Learner
                             </SelectItem>
                             <SelectItem value="trainer">Trainer</SelectItem>
+                            <SelectItem value="admin">Admin</SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />
@@ -265,5 +266,3 @@ export default function LoginPage() {
     </div>
   );
 }
-
-    

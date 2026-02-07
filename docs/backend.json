@@ -12,7 +12,7 @@
         },
         "userType": {
           "type": "string",
-          "description": "The type of user (Employer, Job Seeker, Learner, Trainer)."
+          "description": "The type of user (Employer, Job Seeker, Learner, Trainer, Admin)."
         },
         "firstName": {
           "type": "string",
