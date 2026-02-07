@@ -33,12 +33,18 @@ import {
 } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import Logo from '@/components/logo';
-import { useAuth, useFirestore, setDocumentNonBlocking, useUser } from '@/firebase';
+import {
+  useAuth,
+  useFirestore,
+  setDocumentNonBlocking,
+  addDocumentNonBlocking,
+  useUser,
+} from '@/firebase';
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
 } from 'firebase/auth';
-import { doc, serverTimestamp } from 'firebase/firestore';
+import { doc, serverTimestamp, collection } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -54,7 +60,7 @@ const signupSchema = z.object({
   password: z
     .string()
     .min(6, { message: 'Password must be at least 6 characters.' }),
-  role: z.enum(['employer', 'job_seeker', 'learner', 'trainer'], {
+  role: z.enum(['employer', 'job_seeker', 'learner', 'trainer', 'admin'], {
     required_error: 'You must select a role.',
   }),
 });
@@ -114,6 +120,16 @@ export default function LoginPage() {
         };
         const userDocRef = doc(firestore, 'users', user.uid);
         setDocumentNonBlocking(userDocRef, userProfile, { merge: false });
+
+        const newUserEvent = {
+          userId: user.uid,
+          email: user.email,
+          userType: values.role,
+          createdAt: serverTimestamp(),
+        };
+        const newUserEventsRef = collection(firestore, 'newUserEvents');
+        addDocumentNonBlocking(newUserEventsRef, newUserEvent);
+        
         router.push('/dashboard');
       })
       .catch((error) => {
@@ -130,7 +146,9 @@ export default function LoginPage() {
       <div className="flex flex-col items-center space-y-4 w-[400px]">
         <Link href="/" className="flex items-center space-x-2 text-foreground">
           <Logo className="h-6 w-6" />
-          <span className="text-xl font-bold font-headline">CareerConnect Hub</span>
+          <span className="text-xl font-bold font-headline">
+            CareerConnect Hub
+          </span>
         </Link>
         <Card className="w-full">
           <CardHeader>
@@ -151,7 +169,9 @@ export default function LoginPage() {
     <div className="flex flex-col items-center space-y-4">
       <Link href="/" className="flex items-center space-x-2 text-foreground">
         <Logo className="h-6 w-6" />
-        <span className="text-xl font-bold font-headline">CareerConnect Hub</span>
+        <span className="text-xl font-bold font-headline">
+          CareerConnect Hub
+        </span>
       </Link>
       <Tabs defaultValue="login" className="w-[400px]">
         <TabsList className="grid w-full grid-cols-2">
@@ -196,7 +216,11 @@ export default function LoginPage() {
                       <FormItem>
                         <FormLabel>Password</FormLabel>
                         <FormControl>
-                          <Input placeholder="••••••••" {...field} type="password" />
+                          <Input
+                            placeholder="••••••••"
+                            {...field}
+                            type="password"
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -248,7 +272,11 @@ export default function LoginPage() {
                       <FormItem>
                         <FormLabel>Password</FormLabel>
                         <FormControl>
-                          <Input placeholder="••••••••" {...field} type="password" />
+                          <Input
+                            placeholder="••••••••"
+                            {...field}
+                            type="password"
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -278,6 +306,7 @@ export default function LoginPage() {
                               Skill Learner
                             </SelectItem>
                             <SelectItem value="trainer">Trainer</SelectItem>
+                            <SelectItem value="admin">Admin</SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />

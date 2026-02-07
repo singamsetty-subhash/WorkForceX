@@ -22,10 +22,13 @@ import {
   useMemoFirebase,
   useUser,
 } from '@/firebase';
-import { collection, doc, query } from 'firebase/firestore';
-import { BookOpen, Briefcase, FileText, Users } from 'lucide-react';
+import { collection, doc, query, orderBy } from 'firebase/firestore';
+import { BookOpen, Briefcase, FileText, Users, Clock } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { formatDistanceToNow } from 'date-fns';
 
 export default function AdminPage() {
   const firestore = useFirestore();
@@ -40,25 +43,46 @@ export default function AdminPage() {
     useDoc(userProfileRef);
 
   const usersRef = useMemoFirebase(
-    () => (userProfile?.userType === 'admin' && firestore ? query(collection(firestore, 'users')) : null),
+    () =>
+      userProfile?.userType === 'admin' && firestore
+        ? query(collection(firestore, 'users'))
+        : null,
     [firestore, userProfile]
   );
   const { data: users, isLoading: usersLoading } = useCollection(usersRef);
 
   const applicationsRef = useMemoFirebase(
-    () => (userProfile?.userType === 'admin' && firestore ? query(collection(firestore, 'jobApplications')) : null),
+    () =>
+      userProfile?.userType === 'admin' && firestore
+        ? query(collection(firestore, 'jobApplications'))
+        : null,
     [firestore, userProfile]
   );
   const { data: applications, isLoading: applicationsLoading } =
     useCollection(applicationsRef);
-    
+
+  const newUserEventsRef = useMemoFirebase(
+    () =>
+      userProfile?.userType === 'admin' && firestore
+        ? query(collection(firestore, 'newUserEvents'), orderBy('createdAt', 'desc'))
+        : null,
+    [firestore, userProfile]
+  );
+  const { data: newUserEvents, isLoading: newUserEventsLoading } =
+    useCollection(newUserEventsRef);
+
   useEffect(() => {
     if (!isUserLoading && !user) {
       router.push('/login');
     }
     // Redirect if user is loaded, profile is loaded, and they are not an admin
-    if (!isUserLoading && !isProfileLoading && userProfile && userProfile.userType !== 'admin') {
-        router.push('/dashboard');
+    if (
+      !isUserLoading &&
+      !isProfileLoading &&
+      userProfile &&
+      userProfile.userType !== 'admin'
+    ) {
+      router.push('/dashboard');
     }
   }, [user, isUserLoading, userProfile, isProfileLoading, router]);
 
@@ -66,11 +90,15 @@ export default function AdminPage() {
   if (isUserLoading || isProfileLoading) {
     return <div className="p-6">Loading...</div>;
   }
-  
+
   if (!userProfile || userProfile.userType !== 'admin') {
-      return <div className="p-6">You are not authorized to view this page. Redirecting...</div>;
+    return (
+      <div className="p-6">
+        You are not authorized to view this page. Redirecting...
+      </div>
+    );
   }
-  
+
   const stats = [
     {
       title: 'Total Users',
@@ -104,7 +132,9 @@ export default function AdminPage() {
         {stats.map((stat) => (
           <Card key={stat.title}>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
+              <CardTitle className="text-sm font-medium">
+                {stat.title}
+              </CardTitle>
               <stat.icon className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
@@ -113,56 +143,105 @@ export default function AdminPage() {
           </Card>
         ))}
       </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Users</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead>Email</TableHead>
-                <TableHead>Role</TableHead>
-                <TableHead>Joined At</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {usersLoading ? (
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
+          <CardHeader>
+            <CardTitle>All Users</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <Table>
+              <TableHeader>
                 <TableRow>
-                  <TableCell colSpan={4} className="h-24 text-center">
-                    Loading users...
-                  </TableCell>
+                  <TableHead>Name</TableHead>
+                  <TableHead>Email</TableHead>
+                  <TableHead>Role</TableHead>
+                  <TableHead>Joined At</TableHead>
                 </TableRow>
-              ) : users && users.length > 0 ? (
-                users.map((user: any) => (
-                  <TableRow key={user.id}>
-                    <TableCell className="font-medium">
-                      {user.firstName || 'N/A'} {user.lastName}
-                    </TableCell>
-                    <TableCell>{user.email}</TableCell>
-                    <TableCell>
-                      <Badge variant="outline">{user.userType}</Badge>
-                    </TableCell>
-                    <TableCell>
-                      {user.createdAt?.toDate
-                        ? user.createdAt.toDate().toLocaleDateString()
-                        : 'N/A'}
+              </TableHeader>
+              <TableBody>
+                {usersLoading ? (
+                  <TableRow>
+                    <TableCell colSpan={4} className="h-24 text-center">
+                      Loading users...
                     </TableCell>
                   </TableRow>
-                ))
-              ) : (
-                <TableRow>
-                  <TableCell colSpan={4} className="h-24 text-center">
-                    No users found.
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+                ) : users && users.length > 0 ? (
+                  users.map((user: any) => (
+                    <TableRow key={user.id}>
+                      <TableCell className="font-medium">
+                        {user.firstName || 'N/A'} {user.lastName}
+                      </TableCell>
+                      <TableCell>{user.email}</TableCell>
+                      <TableCell>
+                        <Badge variant="outline">{user.userType}</Badge>
+                      </TableCell>
+                      <TableCell>
+                        {user.createdAt?.toDate
+                          ? user.createdAt.toDate().toLocaleDateString()
+                          : 'N/A'}
+                      </TableCell>
+                    </TableRow>
+                  ))
+                ) : (
+                  <TableRow>
+                    <TableCell colSpan={4} className="h-24 text-center">
+                      No users found.
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Recent Registrations</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {newUserEventsLoading ? (
+              <div className="space-y-4">
+                <Skeleton className="h-12 w-full" />
+                <Skeleton className="h-12 w-full" />
+                <Skeleton className="h-12 w-full" />
+              </div>
+            ) : newUserEvents && newUserEvents.length > 0 ? (
+              <div className="space-y-4">
+                {newUserEvents.map((event: any) => (
+                  <div key={event.id} className="flex items-center">
+                    <Avatar className="h-9 w-9 mr-4">
+                      <AvatarFallback>
+                        {event.email.charAt(0).toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="grid gap-1">
+                      <p className="text-sm font-medium leading-none">
+                        {event.email}
+                      </p>
+                      <p className="text-sm text-muted-foreground flex items-center">
+                        <Badge variant="outline" className="mr-2">
+                          {event.userType}
+                        </Badge>
+                        {event.createdAt?.toDate && (
+                          <span className="flex items-center">
+                            <Clock className="mr-1 h-3 w-3" />{' '}
+                            {formatDistanceToNow(event.createdAt.toDate(), {
+                              addSuffix: true,
+                            })}
+                          </span>
+                        )}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground text-center">
+                No new registrations yet.
+              </p>
+            )}
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }

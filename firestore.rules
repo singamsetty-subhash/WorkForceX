@@ -157,7 +157,13 @@ service cloud.firestore {
       allow update: if isSignedIn() && isCourseTrainer(resource.data);
       allow delete: if isSignedIn() && isCourseLearner(resource.data);
     }
+
+    // -------------------------------------------------------------------------
+    // New User Event Rules
+    // -------------------------------------------------------------------------
+    match /newUserEvents/{eventId} {
+      allow read, list, delete: if isAdmin();
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+    }
   }
 }
-
-    
