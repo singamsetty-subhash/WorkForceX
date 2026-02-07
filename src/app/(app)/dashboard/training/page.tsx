@@ -94,6 +94,26 @@ const mockCourses = [
     trainerId: 'mock-trainer-6',
     sector: 'Cybersecurity',
     image: PlaceHolderImages.find(img => img.id === 'course-cybersecurity')
+  },
+  {
+    id: 'mock-7',
+    title: 'Modern Java with Spring Boot',
+    description: 'Build scalable, enterprise-grade applications with Java and the powerful Spring Boot framework.',
+    schedule: '10 Weeks, Part-time',
+    price: 1299,
+    trainerId: 'mock-trainer-7',
+    sector: 'Technology',
+    image: PlaceHolderImages.find(img => img.id === 'course-java')
+  },
+  {
+    id: 'mock-8',
+    title: 'Entrepreneurship 101: From Idea to Launch',
+    description: 'Learn the fundamentals of starting a business, from validating your idea to creating a business plan and securing funding.',
+    schedule: 'Self-paced',
+    price: 399,
+    trainerId: 'mock-trainer-8',
+    sector: 'Business',
+    image: PlaceHolderImages.find(img => img.id === 'course-entrepreneurship')
   }
 ];
 
