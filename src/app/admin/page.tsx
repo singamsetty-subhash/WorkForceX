@@ -17,11 +17,12 @@ import {
 } from '@/components/ui/table';
 import {
   useCollection,
+  useDoc,
   useFirestore,
   useMemoFirebase,
   useUser,
 } from '@/firebase';
-import { collection, query } from 'firebase/firestore';
+import { collection, doc, query } from 'firebase/firestore';
 import { BookOpen, Briefcase, FileText, Users } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
@@ -31,29 +32,45 @@ export default function AdminPage() {
   const { user, isUserLoading } = useUser();
   const router = useRouter();
 
+  const userProfileRef = useMemoFirebase(
+    () => (user ? doc(firestore, 'users', user.uid) : null),
+    [firestore, user]
+  );
+  const { data: userProfile, isLoading: isProfileLoading } =
+    useDoc(userProfileRef);
+
   const usersRef = useMemoFirebase(
-    () => (firestore ? query(collection(firestore, 'users')) : null),
-    [firestore]
+    () => (userProfile?.userType === 'admin' && firestore ? query(collection(firestore, 'users')) : null),
+    [firestore, userProfile]
   );
   const { data: users, isLoading: usersLoading } = useCollection(usersRef);
 
   const applicationsRef = useMemoFirebase(
-    () => (firestore ? query(collection(firestore, 'jobApplications')) : null),
-    [firestore]
+    () => (userProfile?.userType === 'admin' && firestore ? query(collection(firestore, 'jobApplications')) : null),
+    [firestore, userProfile]
   );
   const { data: applications, isLoading: applicationsLoading } =
     useCollection(applicationsRef);
-
+    
   useEffect(() => {
     if (!isUserLoading && !user) {
       router.push('/login');
     }
-  }, [user, isUserLoading, router]);
+    // Redirect if user is loaded, profile is loaded, and they are not an admin
+    if (!isUserLoading && !isProfileLoading && userProfile && userProfile.userType !== 'admin') {
+        router.push('/dashboard');
+    }
+  }, [user, isUserLoading, userProfile, isProfileLoading, router]);
 
-  // Note: Getting counts for subcollections (jobPostings, trainingCourses)
-  // would require collection group queries and more complex rules/indexing.
-  // For simplicity, we are showing top-level collection counts here.
-
+  // Early return for auth loading or if user is not an admin
+  if (isUserLoading || isProfileLoading) {
+    return <div className="p-6">Loading...</div>;
+  }
+  
+  if (!userProfile || userProfile.userType !== 'admin') {
+      return <div className="p-6">You are not authorized to view this page. Redirecting...</div>;
+  }
+  
   const stats = [
     {
       title: 'Total Users',
