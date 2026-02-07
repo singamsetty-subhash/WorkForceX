@@ -6,6 +6,7 @@ import {
   SidebarInset,
 } from '@/components/ui/sidebar';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
+import { AuthGuard } from '@/components/auth-guard';
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -17,12 +18,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <SidebarInset>
           <Header />
           <main className="min-h-0 flex-1 overflow-auto p-4 lg:p-6">
-            {children}
+            <AuthGuard>{children}</AuthGuard>
           </main>
         </SidebarInset>
       </SidebarProvider>
     </FirebaseClientProvider>
   );
 }
-
-    
