@@ -56,12 +56,7 @@
       "required": [
         "id",
         "userType",
-        "firstName",
-        "lastName",
-        "email",
-        "skills",
-        "availability",
-        "interests"
+        "email"
       ]
     },
     "JobPosting": {
@@ -362,3 +357,5 @@
     "reasoning": "The Firestore data structure is designed to support the CareerConnect Hub application, connecting job providers, job seekers, learners, and trainers. It leverages path-based ownership and denormalization to ensure secure and scalable data access. The structure prioritizes Authorization Independence by denormalizing authorization data, avoiding hierarchical dependencies and `get()` calls in security rules.  \n\n**Authorization Independence:** User profiles are stored under `/users/{userId}`.  Job postings, training courses, and course enrollments are stored as subcollections of the corresponding user profiles, enabling path-based ownership.  Job applications, which involve both job seekers and employers, are stored in a top-level collection, with both `jobSeekerId` and the `employerId` denormalized into each document.  This ensures that security rules for job applications can be written without needing to fetch the associated job posting or user profiles.  \n\n**QAPs (Rules are not Filters):** Segregation of user profiles by type (Employer, JobSeeker, Learner, Trainer) is implicitly achieved via the `userType` property within the `/users/{userId}` collection, each profile can be queried via the user id, which maps to the Firebase Auth UID. This allows simple and secure `list` operations for each type of user. Job postings and training courses are also segregated based on their parent user profile.\n\n**Data Clarity and Predictability:** Explicit state modeling is used within `JobApplication` entity via the `status` field. Semantic naming conventions are followed throughout the structure. Wildcards are descriptive and consistent."
   }
 }
+
+    

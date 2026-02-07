@@ -27,6 +27,7 @@ import {
 import { Progress } from '@/components/ui/progress';
 import { Textarea } from '@/components/ui/textarea';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { useUser } from '@/firebase';
 
 const welcomeImage = PlaceHolderImages.find(
   (img) => img.id === 'dashboard-welcome'
@@ -48,6 +49,7 @@ const summaryCards = [
 ];
 
 export default function DashboardPage() {
+  const { user } = useUser();
   const [analysis, setAnalysis] = useState<CourseAnalysisOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [query, setQuery] = useState('');
@@ -92,7 +94,7 @@ export default function DashboardPage() {
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
           <h1 className="font-headline text-3xl font-bold tracking-tight">
-            Welcome back, User!
+            Welcome back, {user?.displayName || user?.email || 'User'}!
           </h1>
           <p className="text-muted-foreground">
             Here's a snapshot of your professional world.
@@ -254,3 +256,5 @@ export default function DashboardPage() {
     </div>
   );
 }
+
+    

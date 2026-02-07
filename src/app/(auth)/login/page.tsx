@@ -32,6 +32,13 @@ import {
 } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import Logo from '@/components/logo';
+import { useAuth, useFirestore, setDocumentNonBlocking } from '@/firebase';
+import {
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+} from 'firebase/auth';
+import { doc, serverTimestamp } from 'firebase/firestore';
+import { useToast } from '@/hooks/use-toast';
 
 const loginSchema = z.object({
   email: z.string().email({ message: 'Invalid email address.' }),
@@ -52,6 +59,9 @@ const signupSchema = z.object({
 
 export default function LoginPage() {
   const router = useRouter();
+  const auth = useAuth();
+  const firestore = useFirestore();
+  const { toast } = useToast();
 
   const loginForm = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
@@ -64,15 +74,46 @@ export default function LoginPage() {
   });
 
   function onLoginSubmit(values: z.infer<typeof loginSchema>) {
-    console.log('Login submitted:', values);
-    // Mock successful login
-    router.push('/dashboard');
+    signInWithEmailAndPassword(auth, values.email, values.password)
+      .then(() => {
+        router.push('/dashboard');
+      })
+      .catch((error) => {
+        toast({
+          variant: 'destructive',
+          title: 'Sign in failed',
+          description: error.message,
+        });
+      });
   }
 
   function onSignupSubmit(values: z.infer<typeof signupSchema>) {
-    console.log('Signup submitted:', values);
-    // Mock successful signup
-    router.push('/dashboard');
+    createUserWithEmailAndPassword(auth, values.email, values.password)
+      .then((userCredential) => {
+        const user = userCredential.user;
+        const userProfile = {
+          id: user.uid,
+          userType: values.role,
+          email: user.email,
+          firstName: '',
+          lastName: '',
+          skills: [],
+          availability: '',
+          interests: '',
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        };
+        const userDocRef = doc(firestore, 'users', user.uid);
+        setDocumentNonBlocking(userDocRef, userProfile, { merge: false });
+        router.push('/dashboard');
+      })
+      .catch((error) => {
+        toast({
+          variant: 'destructive',
+          title: 'Sign up failed',
+          description: error.message,
+        });
+      });
   }
 
   return (
@@ -224,3 +265,5 @@ export default function LoginPage() {
     </div>
   );
 }
+
+    
