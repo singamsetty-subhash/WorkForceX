@@ -168,7 +168,7 @@ export function CreateJobPostingForm({ onFinished }: CreateJobPostingFormProps) 
           name="salary"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Salary ($)</FormLabel>
+              <FormLabel>Salary (₹)</FormLabel>
               <FormControl>
                 <Input type="number" placeholder="90000" {...field} />
               </FormControl>

@@ -165,9 +165,9 @@ export function CreateCourseForm({ onFinished }: CreateCourseFormProps) {
           name="price"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Price ($)</FormLabel>
+              <FormLabel>Price (₹)</FormLabel>
               <FormControl>
-                <Input type="number" placeholder="49.99" {...field} />
+                <Input type="number" placeholder="4999" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

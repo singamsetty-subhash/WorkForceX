@@ -248,7 +248,7 @@ export default function TrainingPage() {
                 </CardContent>
                 <CardFooter className="flex items-center justify-between">
                   <Badge variant="secondary" className="text-lg font-bold">
-                    ${course.price.toFixed(2)}
+                    ₹{course.price.toFixed(2)}
                   </Badge>
                   {userType === 'learner' && <Button>Enroll</Button>}
                   {(userType === 'trainer' || userType === 'institution') && course.trainerId === user?.uid && <Button variant="outline">Edit</Button>}
