@@ -14,14 +14,14 @@
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
-export const CourseAnalysisInputSchema = z.object({
+const CourseAnalysisInputSchema = z.object({
   userRole: z
     .string()
     .describe('The role of the new user (e.g., Job Seeker, Skill Learner).'),
 });
 export type CourseAnalysisInput = z.infer<typeof CourseAnalysisInputSchema>;
 
-export const CourseAnalysisOutputSchema = z.object({
+const CourseAnalysisOutputSchema = z.object({
   recommendedCourses: z
     .string()
     .describe('A markdown-formatted string of recommended courses with brief explanations.'),

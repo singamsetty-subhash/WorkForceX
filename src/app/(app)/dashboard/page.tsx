@@ -13,7 +13,7 @@ import { useState } from 'react';
 
 import {
   analyzeCoursesForNewUser,
-  CourseAnalysisOutput,
+  type CourseAnalysisOutput,
 } from '@/ai/ai-course-analysis';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
