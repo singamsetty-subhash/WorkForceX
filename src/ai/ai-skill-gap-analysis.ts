@@ -47,7 +47,7 @@ const skillGapAnalysisPrompt = ai.definePrompt({
   prompt: `You are an AI career coach. A job seeker will provide you with a job description and a list of their skills.
 
   You will analyze the job description and compare it against the user's skills to identify any skill gaps.
-  Based on the skill gaps, you will suggest relevant training courses to help the user fill those gaps.
+  Your analysis should be precise. Clearly list the missing skills and suggest highly relevant training courses with justifications.
 
   Job Description: {{{jobDescription}}}
   User Skills: {{{userSkills}}}

@@ -35,7 +35,7 @@ const userQueryPrompt = ai.definePrompt({
   output: {schema: UserQueryOutputSchema},
   model: 'googleai/gemini-1.5-pro',
   prompt: `You are a sophisticated AI assistant, powered by Deep Seek AI.
-  A user has a query. Provide a helpful and concise response.
+  A user has a query. Provide a clear, well-structured, and accurate response. Avoid ambiguity and be as helpful as possible.
 
   User Query: {{{query}}}
   `,
